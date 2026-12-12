@@ -482,7 +482,18 @@
                 }
                 start() {
                     this.init();
-                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+                        this.ctx.resume().catch(() => { });
+                    }
+                    // Play a 1-sample silent buffer directly inside the tap gesture to unlock iOS hardware
+                    try {
+                        const silentBuf = this.ctx.createBuffer(1, 1, 22050);
+                        const src = this.ctx.createBufferSource();
+                        src.buffer = silentBuf;
+                        src.connect(this.ctx.destination);
+                        src.start(0);
+                    } catch (e) { }
+
                     if (this.isPlaying) return;
                     this.isPlaying = true;
                     this.step = 0;
@@ -492,6 +503,7 @@
                     this.nextNoteTime = this.ctx.currentTime + 0.05;
                     this.scheduler();
                 }
+
                 scheduler() {
                     if (!this.isPlaying) return;
                     while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
@@ -613,19 +625,35 @@
             }
             const synth = new LiquidDnBSynth();
 
-            try { synth.start(); } catch (e) { }
+            // Force iOS Home Screen PWA onto the Media audio channel (bypasses side mute switch)
+            try {
+                if (navigator.audioSession) navigator.audioSession.type = 'playback';
+            } catch (e) { }
+
+            const iosUnlockAudio = document.createElement('audio');
+            iosUnlockAudio.setAttribute('playsinline', '');
+            iosUnlockAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
             const unlockAudio = () => {
+                iosUnlockAudio.play().catch(() => { });
                 synth.start();
-                window.removeEventListener('pointerdown', unlockAudio);
-                window.removeEventListener('keydown', unlockAudio);
+                if (synth.ctx && synth.ctx.state === 'running') {
+                    window.removeEventListener('touchend', unlockAudio);
+                    window.removeEventListener('pointerdown', unlockAudio);
+                    window.removeEventListener('keydown', unlockAudio);
+                }
             };
+            window.addEventListener('touchend', unlockAudio);
             window.addEventListener('pointerdown', unlockAudio);
             window.addEventListener('keydown', unlockAudio);
+
             muteBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                iosUnlockAudio.play().catch(() => { });
                 synth.start();
                 synth.toggleMute();
             });
+
 
             const FOV = 360;
             const MAX_Z = 3400;

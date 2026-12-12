@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <title>APLEONA IT // SMART GRID GLIDER</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Apleona Glide">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#081E42">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
     <style>
         * {
             box-sizing: border-box;
@@ -20,6 +28,7 @@
             justify-content: center;
             align-items: center;
             height: 100vh;
+            touch-action: none;
         }
 
         canvas {
@@ -1355,6 +1364,142 @@
     lastTime = performance.now();
     requestAnimationFrame(loop);
   });
+    // ==========================================
+    // MOBILE PWA, LANDSCAPE GUARD & SWIPE CONTROLS
+    // ==========================================
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
+    }
+
+    // 1. Portrait Orientation Guard (auto-pauses if rotated upright on mobile)
+    const rotateNotice = document.createElement('div');
+    Object.assign(rotateNotice.style, {
+        position: 'fixed',
+        inset: '0',
+        background: 'rgba(5, 18, 41, 0.96)',
+        color: '#fff',
+        display: 'none',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        textAlign: 'center',
+        zIndex: '999',
+        padding: '24px'
+    });
+    rotateNotice.innerHTML = `
+    <div style="border:2px solid #E14B4B; background:#081E42; color:#E14B4B; font-weight:900; letter-spacing:4px; padding:8px 20px; border-radius:6px; margin-bottom:16px;">APLEONA</div>
+    <div style="font-size:20px; font-weight:bold; letter-spacing:2px; margin-bottom:8px;">ROTATE DEVICE TO LANDSCAPE</div>
+    <div style="font-size:13px; color:#8fb3e8;">Turn your phone sideways for fullscreen flight</div>
+  `;
+    document.body.appendChild(rotateNotice);
+
+    function checkOrientation() {
+        const isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
+        rotateNotice.style.display = isMobilePortrait ? 'flex' : 'none';
+        if (isMobilePortrait && running && !paused) togglePause();
+    }
+    window.addEventListener('resize', checkOrientation);
+    checkOrientation();
+
+    // 2. Touch Controls: Left-Thumb Relative Swipe Steering + Right-Thumb Boost/Brake Pad
+    const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    let steerTouchId = null;
+    let touchStartPos = { x: 0, y: 0 };
+    let shipStartPos = { x: 0, y: 0 };
+
+    if (isTouchDevice) {
+        // Create subtle translucent right-thumb Boost & Brake buttons
+        const padWrap = document.createElement('div');
+        Object.assign(padWrap.style, {
+            position: 'fixed',
+            right: '18px',
+            bottom: '22px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            zIndex: '20',
+            touchAction: 'none'
+        });
+
+        const makePadBtn = (label, borderColor, onPress, onRelease) => {
+            const btn = document.createElement('div');
+            btn.textContent = label;
+            Object.assign(btn.style, {
+                width: '74px',
+                height: '58px',
+                background: 'rgba(8, 30, 66, 0.55)',
+                border: `2px solid ${borderColor}`,
+                borderRadius: '10px',
+                color: '#fff',
+                fontSize: '11px',
+                fontWeight: 'bold',
+                letterSpacing: '1px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                userSelect: 'none'
+            });
+            btn.addEventListener('touchstart', e => { e.preventDefault(); btn.style.background = 'rgba(225,75,75,0.45)'; onPress(); });
+            btn.addEventListener('touchend', e => { e.preventDefault(); btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
+            btn.addEventListener('touchcancel', () => { btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
+            return btn;
+        };
+
+        padWrap.appendChild(makePadBtn('BOOST', '#00d4ff', () => { mouseBoost = true; }, () => { mouseBoost = false; }));
+        padWrap.appendChild(makePadBtn('BRAKE', '#E14B4B', () => { mouseBrake = true; }, () => { mouseBrake = false; }));
+        document.body.appendChild(padWrap);
+    }
+
+    // Relative Swipe/Drag anywhere on canvas steers smoothly without covering the ship
+    canvas.addEventListener('touchstart', e => {
+        if (!running || paused) return;
+        e.preventDefault();
+        synth.start();
+        if (steerTouchId === null && e.changedTouches.length > 0) {
+            const t = e.changedTouches[0];
+            steerTouchId = t.identifier;
+            touchStartPos = { x: t.clientX, y: t.clientY };
+            shipStartPos = { x: player.x, y: player.y };
+            pointerActive = true;
+            pointerTarget = { x: player.x, y: player.y };
+        }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', e => {
+        if (!running || paused || steerTouchId === null) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier === steerTouchId) {
+                // Sensitivity scaled nicely to screen size so a comfortable thumb swipe spans the tunnel
+                const dx = (t.clientX - touchStartPos.x) / (Math.min(W, H) * 0.34);
+                const dy = (t.clientY - touchStartPos.y) / (Math.min(W, H) * 0.34);
+                pointerTarget.x = Math.max(-0.88, Math.min(0.88, shipStartPos.x + dx));
+                pointerTarget.y = Math.max(-0.88, Math.min(0.88, shipStartPos.y + dy));
+            }
+        }
+    }, { passive: false });
+
+    const endSteerTouch = e => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === steerTouchId) {
+                steerTouchId = null;
+            }
+        }
+    };
+    canvas.addEventListener('touchend', endSteerTouch);
+    canvas.addEventListener('touchcancel', endSteerTouch);
+
+    // Request fullscreen + landscape lock on mobile when launching a run
+    startBtn.addEventListener('click', () => {
+        if (isTouchDevice && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => { });
+        }
+        if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => { });
+        }
+    });
+
 })();
     </script>
 </body>

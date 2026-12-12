@@ -424,7 +424,6 @@
             }
             window.addEventListener('resize', resize);
             resize();
-
             class LiquidDnBSynth {
                 constructor() {
                     this.ctx = null;
@@ -649,16 +648,8 @@
             let screenShake = 0;
 
             const player = {
-                x: 0,
-                y: 0.2,
-                vx: 0,
-                vy: 0,
-                throttle: 0.5,
-                hp: 100,
-                invulnTimer: 0,
-                orbs: 0,
-                overdriveTimer: 0,
-                trail: []
+                x: 0, y: 0.2, vx: 0, vy: 0, throttle: 0.5,
+                hp: 100, invulnTimer: 0, orbs: 0, overdriveTimer: 0, trail: []
             };
 
             let walls = [];
@@ -732,38 +723,20 @@
             }
 
             function resetGame() {
-                score = 0;
-                distance = 0;
-                sector = 1;
-                screenShake = 0;
-                paused = false;
-
+                score = 0; distance = 0; sector = 1; screenShake = 0; paused = false;
                 if (pauseBtn) {
                     pauseBtn.textContent = 'PAUSE [P]';
                     pauseBtn.style.borderColor = '#4a72b0';
                     pauseBtn.style.color = '#8fb3e8';
                 }
-
-                player.x = 0;
-                player.y = 0.2;
-                player.vx = 0;
-                player.vy = 0;
-                player.throttle = 0.5;
-                player.hp = 100;
-                player.invulnTimer = 0;
-                player.orbs = 0;
-                player.overdriveTimer = 0;
-                player.trail = [];
-
-                walls = [];
-                orbs = [];
-                particles = [];
-                popups = [];
+                player.x = 0; player.y = 0.2; player.vx = 0; player.vy = 0;
+                player.throttle = 0.5; player.hp = 100; player.invulnTimer = 0;
+                player.orbs = 0; player.overdriveTimer = 0; player.trail = [];
+                walls = []; orbs = []; particles = []; popups = [];
 
                 for (let z = 1600; z <= MAX_Z + WALL_SPACING; z += WALL_SPACING) {
                     spawnWall(z);
                 }
-
                 synth.setOverdrive(false);
                 synth.start();
                 updateHUD();
@@ -772,50 +745,32 @@
             function spawnWall(zPos) {
                 const gapW = Math.max(0.68, 0.88 - (sector - 1) * 0.025);
                 const gapH = Math.max(0.70, 0.90 - (sector - 1) * 0.025);
-
                 const maxOffsetX = 1 - gapW * 0.52;
                 const maxOffsetY = 1 - gapH * 0.52;
-
                 const gapX = (Math.random() * 2 - 1) * maxOffsetX;
                 const gapY = (Math.random() * 2 - 1) * maxOffsetY;
-
                 const driftAmp = sector >= 2 ? Math.min(0.22, (sector - 1) * 0.05) : 0;
                 const driftPhase = Math.random() * Math.PI * 2;
 
-                walls.push({
-                    z: zPos,
-                    baseGapX: gapX,
-                    gapX,
-                    gapY,
-                    gapW,
-                    gapH,
-                    driftAmp,
-                    driftPhase,
-                    passed: false,
-                    shattered: false
-                });
+                walls.push({ z: zPos, baseGapX: gapX, gapX, gapY, gapW, gapH, driftAmp, driftPhase, passed: false, shattered: false });
 
                 if (Math.random() < 0.80) {
                     orbs.push({
-                        type: 'SLA',
-                        z: zPos - WALL_SPACING * 0.45,
+                        type: 'SLA', z: zPos - WALL_SPACING * 0.45,
                         x: Math.max(-0.7, Math.min(0.7, gapX + (Math.random() - 0.5) * 0.25)),
                         y: Math.max(-0.7, Math.min(0.7, gapY + (Math.random() - 0.5) * 0.25)),
                         collected: false
                     });
                 }
-
                 if (Math.random() < 0.22) {
                     orbs.push({
-                        type: 'AUDIO',
-                        z: zPos - WALL_SPACING * 0.72,
+                        type: 'AUDIO', z: zPos - WALL_SPACING * 0.72,
                         x: Math.max(-0.75, Math.min(0.75, -gapX * 0.5 + (Math.random() - 0.5) * 0.35)),
                         y: Math.max(-0.75, Math.min(0.75, gapY + (Math.random() - 0.5) * 0.45)),
                         collected: false
                     });
                 }
             }
-
             function spawnExplosion(x, y, z, color, count = 18) {
                 for (let i = 0; i < count; i++) {
                     particles.push({
@@ -972,19 +927,24 @@
                     }
                     if (o.z < 10 || o.collected) orbs.splice(i, 1);
                 }
+
                 let maxWallZ = 0;
                 for (const w of walls) if (w.z > maxWallZ) maxWallZ = w.z;
+
                 for (let i = walls.length - 1; i >= 0; i--) {
                     const w = walls[i];
                     w.z -= currentSpeed * dt;
+
                     if (w.driftAmp > 0) {
                         w.driftPhase += dt * 1.1;
                         const limit = 1 - w.gapW * 0.52;
                         w.gapX = Math.max(-limit, Math.min(limit, w.baseGapX + Math.sin(w.driftPhase) * w.driftAmp));
                     }
+
                     if (!w.passed && !w.shattered && w.z <= playerZ && w.z >= playerZ - currentSpeed * dt - 25) {
                         const inGapX = Math.abs(player.x - w.gapX) < (w.gapW * 0.5 - 0.03);
                         const inGapY = Math.abs(player.y - w.gapY) < (w.gapH * 0.5 - 0.03);
+
                         if (inGapX && inGapY) {
                             w.passed = true;
                             const isFast = player.throttle > 0.72;
@@ -994,7 +954,7 @@
                                 player.x,
                                 player.y - 0.12,
                                 playerZ,
-                                isFast ? +${ pts } OVERCLOCK PASS! : +${ pts } NODE CLEAR,
+                                isFast ? `+${pts} OVERCLOCK PASS!` : `+${pts} NODE CLEAR`,
                                 isFast ? '#00d4ff' : '#8fb3e8'
                             );
                         } else if (player.overdriveTimer > 0) {
@@ -1009,17 +969,20 @@
                             screenShake = 8;
                             spawnExplosion(player.x, player.y, playerZ, '#E14B4B', 20);
                             spawnPopup(player.x, player.y - 0.12, playerZ, '-30% INTEGRITY // TICKET OPENED', '#ff6b6b');
+
                             if (player.hp <= 0) {
                                 gameOver();
                                 return;
                             }
                         }
                     }
+
                     if (w.z < 20) {
                         walls.splice(i, 1);
                         spawnWall(Math.max(MAX_Z, maxWallZ + WALL_SPACING));
                     }
                 }
+
                 for (let i = particles.length - 1; i >= 0; i--) {
                     const p = particles[i];
                     p.x += p.vx * dt;
@@ -1028,6 +991,7 @@
                     p.life -= 1.6 * dt;
                     if (p.life <= 0 || p.z < 10) particles.splice(i, 1);
                 }
+
                 for (let i = popups.length - 1; i >= 0; i--) {
                     const pop = popups[i];
                     pop.y -= 0.22 * dt;
@@ -1035,6 +999,7 @@
                     pop.life -= 0.85 * dt;
                     if (pop.life <= 0) popups.splice(i, 1);
                 }
+
                 if (screenShake > 0) screenShake *= Math.pow(0.01, dt);
                 updateHUD();
             }
@@ -1119,7 +1084,6 @@
                     ctx.closePath();
                     ctx.fill('evenodd');
 
-                    // Tilted 3D cutout border matching the rotated gap polygon
                     ctx.strokeStyle = `rgba(${activeWallRGB}, ${strokeAlpha})`;
                     ctx.lineWidth = Math.max(1.5, 4 * (1 - w.z / MAX_Z));
                     ctx.beginPath();
@@ -1318,150 +1282,168 @@
 
                 ctx.restore();
             }
+          function gameOver() {
+            running = false;
+            const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
+            const finalScore = Math.floor(score);
+            const currentTop = loadHighScores();
+            const qualifies = currentTop.length < 5 || finalScore > currentTop[currentTop.length - 1].score;
 
-            function gameOver() {
-                running = false;
-                const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
-                const finalScore = Math.floor(score);
-                const currentTop = loadHighScores();
-                const qualifies = currentTop.length < 5 || finalScore > currentTop[currentTop.length - 1].score;
-
-                overlay.style.display = 'flex';
-                overlay.querySelector('h2').textContent = 'SESSION PAUSED // TICKET LOGGED';
-                if (overlayMsg) {
-                    overlayMsg.innerHTML = `UPTIME SCORE: <strong>${finalScore.toLocaleString()}</strong> // NODE: <strong>${node.name}</strong>`;
-                }
-
-                if (hsEntry && qualifies && finalScore > 0) {
-                    pendingScoreRecord = { score: finalScore, node: node.name };
-                    hsEntry.style.display = 'block';
-                    if (hsNameInput) {
-                        hsNameInput.value = '';
-                        setTimeout(() => hsNameInput.focus(), 50);
-                    }
-                } else if (hsEntry) {
-                    hsEntry.style.display = 'none';
-                }
-                renderHighScores();
-                startBtn.textContent = 'NEW GLIDE';
+            overlay.style.display = 'flex';
+            overlay.querySelector('h2').textContent = 'SESSION PAUSED // TICKET LOGGED';
+            if (overlayMsg) {
+              overlayMsg.innerHTML = `UPTIME SCORE: <strong>${finalScore.toLocaleString()}</strong> // NODE: <strong>${node.name}</strong>`;
             }
-            function loop(now) {
-                const dt = Math.min(0.05, (now - lastTime) / 1000);
-                lastTime = now;
-                if (running && !paused) {
-                    update(dt);
-                    draw();
-                    requestAnimationFrame(loop);
-                }
+
+            if (hsEntry && qualifies && finalScore > 0) {
+              pendingScoreRecord = { score: finalScore, node: node.name };
+              hsEntry.style.display = 'block';
+              if (hsNameInput) {
+                hsNameInput.value = '';
+                setTimeout(() => hsNameInput.focus(), 50);
+              }
+            } else if (hsEntry) {
+              hsEntry.style.display = 'none';
             }
-            startBtn.addEventListener('click', () => {
-                overlay.style.display = 'none';
-                if (hsEntry) hsEntry.style.display = 'none';
-                resetGame();
-                running = true;
-                lastTime = performance.now();
-                requestAnimationFrame(loop);
+
+            renderHighScores();
+            startBtn.textContent = 'NEW GLIDE';
+          }
+
+          function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (running && !paused) {
+              update(dt);
+              draw();
+              requestAnimationFrame(loop);
+            }
+          }
+
+          startBtn.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            if (hsEntry) hsEntry.style.display = 'none';
+            resetGame();
+            running = true;
+            lastTime = performance.now();
+            requestAnimationFrame(loop);
+          });
+
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+
+          const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+          const rotateNotice = document.createElement('div');
+          Object.assign(rotateNotice.style, {
+            position: 'fixed', inset: '0', background: 'rgba(5, 18, 41, 0.96)',
+            color: '#fff', display: 'none', flexDirection: 'column',
+            justifyContent: 'center', alignItems: 'center', textAlign: 'center',
+            zIndex: '999', padding: '24px'
+          });
+          rotateNotice.innerHTML = `
+            <div style="border:2px solid #E14B4B; background:#081E42; color:#E14B4B; font-weight:900; letter-spacing:4px; padding:8px 20px; border-radius:6px; margin-bottom:16px;">APLEONA</div>
+            <div style="font-size:20px; font-weight:bold; letter-spacing:2px; margin-bottom:8px;">ROTATE DEVICE TO LANDSCAPE</div>
+            <div style="font-size:13px; color:#8fb3e8;">Turn your phone sideways for fullscreen flight</div>
+          `;
+          document.body.appendChild(rotateNotice);
+
+          function goFullscreenLandscape() {
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(() => {});
+            }
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(() => {});
+            }
+          }
+
+          function checkOrientation() {
+            resize();
+            const isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
+            rotateNotice.style.display = isMobilePortrait ? 'flex' : 'none';
+            if (isMobilePortrait && running && !paused) {
+              togglePause();
+            } else if (!isMobilePortrait && isTouchDevice) {
+              goFullscreenLandscape();
+            }
+          }
+          window.addEventListener('resize', checkOrientation);
+          window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 150));
+          checkOrientation();
+
+          let steerTouchId = null;
+          let touchStartPos = { x: 0, y: 0 };
+          let shipStartPos = { x: 0, y: 0 };
+
+          if (isTouchDevice) {
+            const padWrap = document.createElement('div');
+            Object.assign(padWrap.style, {
+              position: 'fixed', right: '16px', bottom: '18px',
+              display: 'flex', flexDirection: 'column', gap: '10px',
+              zIndex: '20', touchAction: 'none'
             });
-            // ==========================================
-            // MOBILE PWA, LANDSCAPE GUARD & SWIPE CONTROLS
-            // ==========================================
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(() => { });
-            }
-            const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-            const rotateNotice = document.createElement('div');
-            Object.assign(rotateNotice.style, {
-                position: 'fixed', inset: '0', background: 'rgba(5, 18, 41, 0.96)',
-                color: '#fff', display: 'none', flexDirection: 'column',
-                justifyContent: 'center', alignItems: 'center', textAlign: 'center',
-                zIndex: '999', padding: '24px'
-            });
-            rotateNotice.innerHTML = <div style="border:2px solid #E14B4B; background:#081E42; color:#E14B4B; font-weight:900; letter-spacing:4px; padding:8px 20px; border-radius:6px; margin-bottom:16px;">APLEONA</div> <div style="font-size:20px; font-weight:bold; letter-spacing:2px; margin-bottom:8px;">ROTATE DEVICE TO LANDSCAPE</div> <div style="font-size:13px; color:#8fb3e8;">Turn your phone sideways for fullscreen flight</div>;
-            document.body.appendChild(rotateNotice);
-            function goFullscreenLandscape() {
-                if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => { });
-                }
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock('landscape').catch(() => { });
-                }
-            }
-            function checkOrientation() {
-                resize();
-                const isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
-                rotateNotice.style.display = isMobilePortrait ? 'flex' : 'none';
-                if (isMobilePortrait && running && !paused) {
-                    togglePause();
-                } else if (!isMobilePortrait && isTouchDevice) {
-                    goFullscreenLandscape();
-                }
-            }
-            window.addEventListener('resize', checkOrientation);
-            window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 150));
-            checkOrientation();
-            let steerTouchId = null;
-            let touchStartPos = { x: 0, y: 0 };
-            let shipStartPos = { x: 0, y: 0 };
-            if (isTouchDevice) {
-                const padWrap = document.createElement('div');
-                Object.assign(padWrap.style, {
-                    position: 'fixed', right: '16px', bottom: '18px',
-                    display: 'flex', flexDirection: 'column', gap: '10px',
-                    zIndex: '20', touchAction: 'none'
-                });
-                const makePadBtn = (label, borderColor, onPress, onRelease) => {
-                    const btn = document.createElement('div');
-                    btn.textContent = label;
-                    Object.assign(btn.style, {
-                        width: '72px', height: '54px', background: 'rgba(8, 30, 66, 0.55)',
-                        border: 2px solid ${ borderColor }, borderRadius: '10px', color: '#fff',
-                        fontSize: '11px', fontWeight: 'bold', letterSpacing: '1px',
-                        display: 'flex', justifyContent: 'center', alignItems: 'center', userSelect: 'none'
-});
-                btn.addEventListener('touchstart', e => { e.preventDefault(); btn.style.background = 'rgba(225,75,75,0.45)'; onPress(); });
-                btn.addEventListener('touchend', e => { e.preventDefault(); btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
-                btn.addEventListener('touchcancel', () => { btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
-                return btn;
+
+            const makePadBtn = (label, borderColor, onPress, onRelease) => {
+              const btn = document.createElement('div');
+              btn.textContent = label;
+              Object.assign(btn.style, {
+                width: '72px', height: '54px', background: 'rgba(8, 30, 66, 0.55)',
+                border: `2px solid ${borderColor}`, borderRadius: '10px', color: '#fff',
+                fontSize: '11px', fontWeight: 'bold', letterSpacing: '1px',
+                display: 'flex', justifyContent: 'center', alignItems: 'center', userSelect: 'none'
+              });
+              btn.addEventListener('touchstart', e => { e.preventDefault(); btn.style.background = 'rgba(225,75,75,0.45)'; onPress(); });
+              btn.addEventListener('touchend', e => { e.preventDefault(); btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
+              btn.addEventListener('touchcancel', () => { btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
+              return btn;
             };
+
             padWrap.appendChild(makePadBtn('BOOST', '#00d4ff', () => { mouseBoost = true; }, () => { mouseBoost = false; }));
             padWrap.appendChild(makePadBtn('BRAKE', '#E14B4B', () => { mouseBrake = true; }, () => { mouseBrake = false; }));
             document.body.appendChild(padWrap);
-}
-canvas.addEventListener('touchstart', e => {
+          }
+
+          canvas.addEventListener('touchstart', e => {
             if (!running || paused) return;
             e.preventDefault();
             synth.start();
             if (steerTouchId === null && e.changedTouches.length > 0) {
-                const t = e.changedTouches[0];
-                steerTouchId = t.identifier;
-                touchStartPos = { x: t.clientX, y: t.clientY };
-                shipStartPos = { x: player.x, y: player.y };
-                pointerActive = true;
-                pointerTarget = { x: player.x, y: player.y };
+              const t = e.changedTouches[0];
+              steerTouchId = t.identifier;
+              touchStartPos = { x: t.clientX, y: t.clientY };
+              shipStartPos = { x: player.x, y: player.y };
+              pointerActive = true;
+              pointerTarget = { x: player.x, y: player.y };
             }
-}, { passive: false });
-canvas.addEventListener('touchmove', e => {
+          }, { passive: false });
+
+          canvas.addEventListener('touchmove', e => {
             if (!running || paused || steerTouchId === null) return;
             e.preventDefault();
             for (let i = 0; i < e.changedTouches.length; i++) {
-                const t = e.changedTouches[i];
-                if (t.identifier === steerTouchId) {
-                    const dx = (t.clientX - touchStartPos.x) / (Math.min(W, H) * 0.34);
-                    const dy = (t.clientY - touchStartPos.y) / (Math.min(W, H) * 0.34);
-                    pointerTarget.x = Math.max(-0.88, Math.min(0.88, shipStartPos.x + dx));
-                    pointerTarget.y = Math.max(-0.88, Math.min(0.88, shipStartPos.y + dy));
-                }
+              const t = e.changedTouches[i];
+              if (t.identifier === steerTouchId) {
+                const dx = (t.clientX - touchStartPos.x) / (Math.min(W, H) * 0.34);
+                const dy = (t.clientY - touchStartPos.y) / (Math.min(W, H) * 0.34);
+                pointerTarget.x = Math.max(-0.88, Math.min(0.88, shipStartPos.x + dx));
+                pointerTarget.y = Math.max(-0.88, Math.min(0.88, shipStartPos.y + dy));
+              }
             }
-}, { passive: false });
-const endSteerTouch = e => {
+          }, { passive: false });
+
+          const endSteerTouch = e => {
             for (let i = 0; i < e.changedTouches.length; i++) {
-                if (e.changedTouches[i].identifier === steerTouchId) steerTouchId = null;
+              if (e.changedTouches[i].identifier === steerTouchId) steerTouchId = null;
             }
-};
-canvas.addEventListener('touchend', endSteerTouch);
-canvas.addEventListener('touchcancel', endSteerTouch);
-startBtn.addEventListener('click', () => {
+          };
+          canvas.addEventListener('touchend', endSteerTouch);
+          canvas.addEventListener('touchcancel', endSteerTouch);
+
+          startBtn.addEventListener('click', () => {
             if (isTouchDevice) goFullscreenLandscape();
-});
-}) ();
-    </script></body></html>
+          });
+})();
+    </script>
+</body>
+</html>

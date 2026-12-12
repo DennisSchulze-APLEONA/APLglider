@@ -1330,6 +1330,38 @@
             requestAnimationFrame(loop);
           });
 
+            // Generate real 180x180 PNG icon for iOS Home Screen + subtle install hint in iOS Safari
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            if (isIOS) {
+                const ic = document.createElement('canvas');
+                ic.width = ic.height = 180;
+                const ictx = ic.getContext('2d');
+                ictx.fillStyle = '#081E42';
+                ictx.fillRect(0, 0, 180, 180);
+                ictx.strokeStyle = '#E14B4B';
+                ictx.lineWidth = 8;
+                ictx.strokeRect(8, 8, 164, 164);
+                ictx.fillStyle = '#E14B4B';
+                ictx.beginPath();
+                ictx.moveTo(90, 36); ictx.lineTo(140, 122); ictx.lineTo(90, 108); ictx.lineTo(40, 122);
+                ictx.closePath(); ictx.fill();
+                ictx.fillStyle = '#38e8ff';
+                ictx.beginPath(); ictx.ellipse(90, 76, 8, 18, 0, 0, Math.PI * 2); ictx.fill();
+
+                const appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+                if (appleLink) appleLink.href = ic.toDataURL('image/png');
+
+                if (!isStandalone && overlay) {
+                    const iosTip = document.createElement('div');
+                    iosTip.style.cssText = 'margin-top:8px; font-size:11px; color:#8fb3e8;';
+                    iosTip.innerHTML = 'iOS Fullscreen App: Tap <strong>Share [↑]</strong> → <strong>Add to Home Screen</strong>';
+                    overlay.appendChild(iosTip);
+                }
+            }
+
+
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
           }

@@ -1,4 +1,4 @@
-const CACHE = 'apleona-glide-v1';
+const CACHE = 'apleona-glide-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {

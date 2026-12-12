@@ -24,11 +24,12 @@
             color: #fff;
             font-family: 'Segoe UI', 'Courier New', monospace;
             overflow: hidden;
+            touch-action: none;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            touch-action: none;
+            height: 100dvh;
         }
 
         canvas {
@@ -38,9 +39,9 @@
 
         #ui {
             position: absolute;
-            top: 18px;
-            left: 20px;
-            right: 20px;
+            top: 14px;
+            left: 16px;
+            right: 16px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -95,7 +96,7 @@
         #overlay {
             position: absolute;
             inset: 0;
-            background: rgba(5, 18, 41, 0.86);
+            background: rgba(5, 18, 41, 0.90);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -103,56 +104,79 @@
             text-align: center;
             z-index: 10;
             padding: 20px;
+            overflow-y: auto;
+            max-height: 100dvh;
         }
 
         .logo-banner {
             background: #081E42;
             border: 2px solid #E14B4B;
-            padding: 14px 36px;
+            padding: 12px 32px;
             border-radius: 8px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             box-shadow: 0 0 30px rgba(225, 75, 75, 0.25);
         }
 
             .logo-banner span {
                 color: #E14B4B;
-                font-size: 42px;
+                font-size: 38px;
                 font-weight: 900;
                 letter-spacing: 7px;
             }
 
         h2 {
-            font-size: 22px;
+            font-size: 20px;
             letter-spacing: 3px;
             color: #fff;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
 
         p {
             color: #b8d0f0;
-            margin-bottom: 24px;
-            max-width: 540px;
-            line-height: 1.6;
-            font-size: 15px;
+            margin-bottom: 16px;
+            max-width: 560px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        #overlay-panels {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .panel-card {
+            background: rgba(8, 30, 66, 0.85);
+            border: 1px solid #4a72b0;
+            border-radius: 6px;
+            padding: 12px 18px;
+            width: 100%;
+            text-align: left;
+            font-size: 13px;
+            color: #b8d0f0;
+            line-height: 1.65;
         }
 
         button#start-btn {
             background: #E14B4B;
             color: #fff;
             border: none;
-            padding: 14px 40px;
+            padding: 14px 42px;
             font-size: 18px;
             font-weight: bold;
             letter-spacing: 3px;
             border-radius: 5px;
             cursor: pointer;
             box-shadow: 0 0 20px rgba(225, 75, 75, 0.45);
-            transition: transform 0.12s, background 0.15s;
+            flex-shrink: 0;
         }
 
             button#start-btn:hover {
                 background: #ff5c5c;
-                transform: scale(1.04);
             }
 
         .bar-wrap {
@@ -178,6 +202,70 @@
             background: linear-gradient(90deg, #00d4ff, #ffd000);
             transition: width 0.2s;
         }
+
+        /* Compact side-by-side landscape layout for phones so START GLIDE never gets cut off */
+        @media (max-height: 560px) {
+            #overlay {
+                padding: 8px 14px;
+                justify-content: flex-start;
+            }
+
+            .logo-banner {
+                padding: 5px 18px;
+                margin-bottom: 4px;
+            }
+
+                .logo-banner span {
+                    font-size: 22px;
+                    letter-spacing: 5px;
+                }
+
+            #overlay h2 {
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+
+            #overlay-msg {
+                font-size: 12px;
+                margin-bottom: 8px;
+            }
+
+            #overlay-panels {
+                flex-direction: row;
+                align-items: stretch;
+                max-width: 820px;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .panel-card {
+                flex: 1;
+                padding: 8px 12px;
+                font-size: 11px;
+                line-height: 1.45;
+            }
+
+            button#start-btn {
+                padding: 10px 34px;
+                font-size: 15px;
+                margin-bottom: 8px;
+            }
+
+            .hud-box {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .brand-pill {
+                font-size: 14px;
+                padding: 4px 12px;
+            }
+
+            .bar-wrap {
+                width: 115px;
+                height: 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -187,7 +275,6 @@
             <div>UPTIME SCORE: <strong id="score">0</strong></div>
             <div style="font-size:12px; color:#8fb3e8; margin-top:3px;">NODE: <span id="sector">HVAC-01</span> // <span id="speed">1.0</span>x</div>
             <button id="mute-btn">AUDIO: LIQUID 160 BPM</button>
-            <button id="pause-btn" style="pointer-events:auto; margin-top:6px; margin-left:4px; background:rgba(8,30,66,0.9); color:#8fb3e8; border:1px solid #4a72b0; padding:4px 10px; font-size:11px; cursor:pointer; border-radius:3px;">PAUSE [P]</button>
         </div>
 
         <div class="brand-pill">
@@ -210,1297 +297,1171 @@
             Glide through the Apleona Building Telemetry Grid and keep facility uptime flowing.
         </p>
 
-        <div style="background:rgba(8,30,66,0.85); border:1px solid #4a72b0; border-radius:6px; padding:12px 20px; margin-bottom:14px; max-width:560px; text-align:left; font-size:13px; color:#b8d0f0; line-height:1.7;">
-            <div style="color:#E14B4B; font-weight:bold; letter-spacing:2px; margin-bottom:4px;">FLIGHT CONTROLS & TELEMETRY ITEMS</div>
-            <div><strong>STEER:</strong> Direct Mouse Follow &nbsp;|&nbsp; Arrow Keys / WASD</div>
-            <div><strong>THROTTLE:</strong> Boost = <strong>E</strong> / <strong>Space</strong> / <strong>Right-Click</strong> &nbsp;|&nbsp; Brake = <strong>Q</strong> / <strong>Shift</strong> / <strong>Left-Click</strong></div>
-            <div><strong>SYSTEM:</strong> Pause = <strong>P</strong> / <strong>Esc</strong></div>
-            <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(74,114,176,0.35); display:flex; flex-direction:column; gap:4px;">
-                <div><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#38e89e; box-shadow:0 0 8px #38e89e; margin-right:8px;"></span><strong>GREEN SLA PACKET:</strong> +25% Integrity, +250 pts (5x triggers <strong>GOLDEN FLOW</strong>)</div>
-                <div><span style="display:inline-block; width:10px; height:10px; transform:rotate(45deg); background:#d966ff; box-shadow:0 0 8px #d966ff; margin-right:8px;"></span><strong>VIOLET AUDIO MOD:</strong> +400 pts &amp; unlocks an <strong>8-Bar Liquid D&amp;B Variation</strong></div>
-            </div>
+        <div id="hs-entry" style="display:none; margin-bottom:10px; background:rgba(8,30,66,0.95); border:1px solid #ffd000; padding:8px 16px; border-radius:6px;">
+            <div style="color:#ffd000; font-weight:bold; font-size:12px; margin-bottom:4px;">NEW TOP 5 UPTIME RECORD! ENTER INITIALS:</div>
+            <input id="hs-name" type="text" maxlength="3" placeholder="APL" style="width:70px; text-align:center; text-transform:uppercase; font-size:16px; font-weight:bold; background:#040d1f; color:#fff; border:1px solid #ffd000; border-radius:4px; padding:3px; letter-spacing:3px;">
+            <button id="hs-save-btn" style="margin-left:8px; background:#ffd000; color:#051229; border:none; padding:5px 12px; font-weight:bold; border-radius:4px; cursor:pointer;">LOG SCORE</button>
         </div>
 
-        <div id="hs-entry" style="display:none; margin-bottom:14px; background:rgba(8,30,66,0.95); border:1px solid #ffd000; padding:10px 18px; border-radius:6px;">
-            <div style="color:#ffd000; font-weight:bold; font-size:13px; margin-bottom:6px;">NEW TOP 5 UPTIME RECORD! ENTER INITIALS:</div>
-            <input id="hs-name" type="text" maxlength="3" placeholder="APL" style="width:74px; text-align:center; text-transform:uppercase; font-size:18px; font-weight:bold; background:#040d1f; color:#fff; border:1px solid #ffd000; border-radius:4px; padding:4px; letter-spacing:3px;">
-            <button id="hs-save-btn" style="margin-left:8px; background:#ffd000; color:#051229; border:none; padding:6px 14px; font-weight:bold; border-radius:4px; cursor:pointer;">LOG SCORE</button>
-        </div>
-
-        <div id="highscore-board" style="background:rgba(8,30,66,0.75); border:1px solid rgba(225,75,75,0.45); border-radius:6px; padding:10px 20px; margin-bottom:18px; min-width:360px; font-size:13px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span style="color:#8fb3e8; font-weight:bold; letter-spacing:2px;">TOP 5 FACILITY UPTIME</span>
-                <button id="hs-reset-btn" style="background:transparent; color:#8fb3e8; border:1px solid rgba(143,179,232,0.4); font-size:10px; padding:2px 7px; border-radius:3px; cursor:pointer;">RESET</button>
+        <div id="overlay-panels">
+            <div class="panel-card">
+                <div style="color:#E14B4B; font-weight:bold; letter-spacing:2px; margin-bottom:4px;">CONTROLS &amp; ITEMS</div>
+                <div><strong>STEER:</strong> Touch Swipe / Mouse / Arrows</div>
+                <div><strong>THROTTLE:</strong> Boost = E / Right-Click / Pad &nbsp;|&nbsp; Brake = Q / Left-Click / Pad</div>
+                <div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(74,114,176,0.35);">
+                    <div><span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#38e89e; margin-right:6px;"></span><strong>GREEN ORB:</strong> +25% HP &amp; Golden Flow</div>
+                    <div><span style="display:inline-block; width:9px; height:9px; transform:rotate(45deg); background:#d966ff; margin-right:6px;"></span><strong>VIOLET DIAMOND:</strong> 8-Bar Audio Mod</div>
+                </div>
             </div>
-            <div id="hs-list" style="color:#fff; line-height:1.6;"></div>
+
+            <div id="highscore-board" class="panel-card" style="border-color:rgba(225,75,75,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="color:#8fb3e8; font-weight:bold; letter-spacing:2px;">TOP 5 FACILITY UPTIME</span>
+                    <button id="hs-reset-btn" style="background:transparent; color:#8fb3e8; border:1px solid rgba(143,179,232,0.4); font-size:10px; padding:2px 7px; border-radius:3px; cursor:pointer;">RESET</button>
+                </div>
+                <div id="hs-list" style="color:#fff;"></div>
+            </div>
         </div>
 
         <button id="start-btn">START GLIDE</button>
     </div>
 
-
     <canvas id="game"></canvas>
 
     <script>
 (() => {
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    const overlay = document.getElementById('overlay');
-    const overlayMsg = document.getElementById('overlay-msg');
-    const startBtn = document.getElementById('start-btn');
-    const muteBtn = document.getElementById('mute-btn');
-    const scoreEl = document.getElementById('score');
-    const sectorEl = document.getElementById('sector');
-    const speedEl = document.getElementById('speed');
-    const modeLabel = document.getElementById('mode-label');
-    const odBar = document.getElementById('overdrive-bar');
-    const hpBar = document.getElementById('hp-bar');
-    const hpText = document.getElementById('hp-text');
+            const canvas = document.getElementById('game');
+            const ctx = canvas.getContext('2d');
+            const overlay = document.getElementById('overlay');
+            const overlayMsg = document.getElementById('overlay-msg');
+            const startBtn = document.getElementById('start-btn');
+            const muteBtn = document.getElementById('mute-btn');
+            const scoreEl = document.getElementById('score');
+            const sectorEl = document.getElementById('sector');
+            const speedEl = document.getElementById('speed');
+            const modeLabel = document.getElementById('mode-label');
+            const odBar = document.getElementById('overdrive-bar');
+            const hpBar = document.getElementById('hp-bar');
+            const hpText = document.getElementById('hp-text');
 
-    const hsEntry = document.getElementById('hs-entry');
-    const hsNameInput = document.getElementById('hs-name');
-    const hsSaveBtn = document.getElementById('hs-save-btn');
-    const hsResetBtn = document.getElementById('hs-reset-btn');
-    const hsListEl = document.getElementById('hs-list');
-    const HS_STORAGE_KEY = 'apleona_it_highscores_v1';
+            const hsEntry = document.getElementById('hs-entry');
+            const hsNameInput = document.getElementById('hs-name');
+            const hsSaveBtn = document.getElementById('hs-save-btn');
+            const hsResetBtn = document.getElementById('hs-reset-btn');
+            const hsListEl = document.getElementById('hs-list');
+            const HS_STORAGE_KEY = 'apleona_it_highscores_v1';
 
-    const DEFAULT_SCORES = [
-        { name: 'APL', score: 12000, node: 'BMS-CORE' },
-        { name: 'OPS', score: 8500, node: 'HVAC-01' },
-        { name: 'SYS', score: 5000, node: 'HVAC-01' }
-    ];
-
-    function loadHighScores() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(HS_STORAGE_KEY));
-            if (Array.isArray(saved) && saved.length > 0) return saved;
-        } catch (e) { }
-        return [...DEFAULT_SCORES];
-    }
-
-    function saveHighScores(list) {
-        try {
-            localStorage.setItem(HS_STORAGE_KEY, JSON.stringify(list));
-        } catch (e) { }
-    }
-
-    function renderHighScores() {
-        if (!hsListEl) return;
-        const scores = loadHighScores();
-        hsListEl.innerHTML = scores
-            .map((entry, idx) => {
-                return `<div style="display:flex; justify-content:space-between; gap:24px; border-bottom:1px solid rgba(74,114,176,0.25); padding:2px 0;">
-          <span><strong style="color:#E14B4B;">${idx + 1}.</strong> <strong>${entry.name}</strong> <span style="color:#8fb3e8; font-size:11px;">(${entry.node})</span></span>
-          <span style="color:#38e89e; font-weight:bold;">${Math.floor(entry.score).toLocaleString()}</span>
-        </div>`;
-            })
-            .join('');
-    }
-
-    let pendingScoreRecord = null;
-    if (hsSaveBtn) {
-        hsSaveBtn.addEventListener('click', () => {
-            if (!pendingScoreRecord) return;
-            const cleanName = (hsNameInput.value || 'APL').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'APL';
-            const list = loadHighScores();
-            list.push({ name: cleanName, score: pendingScoreRecord.score, node: pendingScoreRecord.node });
-            list.sort((a, b) => b.score - a.score);
-            saveHighScores(list.slice(0, 5));
-            pendingScoreRecord = null;
-            hsEntry.style.display = 'none';
-            renderHighScores();
-        });
-    }
-
-    if (hsResetBtn) {
-        hsResetBtn.addEventListener('click', () => {
-            saveHighScores([...DEFAULT_SCORES]);
-            pendingScoreRecord = null;
-            if (hsEntry) hsEntry.style.display = 'none';
-            renderHighScores();
-        });
-    }
-    renderHighScores();
-
-    let pauseBtn = document.getElementById('pause-btn');
-    if (!pauseBtn && muteBtn && muteBtn.parentElement) {
-        pauseBtn = document.createElement('button');
-        pauseBtn.id = 'pause-btn';
-        pauseBtn.textContent = 'PAUSE [P]';
-        Object.assign(pauseBtn.style, {
-            pointerEvents: 'auto',
-            marginTop: '6px',
-            marginLeft: '5px',
-            background: 'rgba(8,30,66,0.9)',
-            color: '#8fb3e8',
-            border: '1px solid #4a72b0',
-            padding: '4px 10px',
-            fontSize: '11px',
-            cursor: 'pointer',
-            borderRadius: '3px'
-        });
-        muteBtn.parentElement.appendChild(pauseBtn);
-    }
-
-    let W, H;
-    function resize() {
-        W = canvas.width = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    class LiquidDnBSynth {
-        constructor() {
-            this.ctx = null;
-            this.isPlaying = false;
-            this.muted = false;
-            this.bpm = 160;
-            this.stepTime = (60 / this.bpm) / 4;
-            this.step = 0;
-            this.barCount = 0;
-            this.timer = null;
-            this.masterFilter = null;
-            this.masterGain = null;
-            this.variationMode = null;
-            this.variationBarsLeft = 0;
-            this.pattern = [
-                82.41, 87.31, 82.41, 87.31, 82.41, 87.31, 82.41, 98.00,
-                110.00, 123.47, 110.00, 130.81, 110.00, 123.47, 110.00, 146.83
+            const DEFAULT_SCORES = [
+                { name: 'APL', score: 12000, node: 'BMS-CORE' },
+                { name: 'OPS', score: 8500, node: 'HVAC-01' },
+                { name: 'SYS', score: 5000, node: 'HVAC-01' }
             ];
-        }
-        init() {
-            if (this.ctx) return;
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-            this.masterFilter = this.ctx.createBiquadFilter();
-            this.masterFilter.type = 'lowpass';
-            this.masterFilter.frequency.value = 460;
-            this.masterFilter.Q.value = 1.1;
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = 0.30;
-            this.masterFilter.connect(this.masterGain);
-            this.masterGain.connect(this.ctx.destination);
-        }
-        triggerVariation() {
-            const modes = [
-                { id: 'PAD', label: 'AUDIO MOD: SUB ROLLER (8 BARS)' },
-                { id: 'PERC', label: 'AUDIO MOD: AMEN SHUFFLE (8 BARS)' },
-                { id: 'ARP', label: 'AUDIO MOD: HARMONIC ARP (8 BARS)' }
-            ];
-            const pool = modes.filter(m => m.id !== this.variationMode);
-            const chosen = pool[Math.floor(Math.random() * pool.length)];
-            this.variationMode = chosen.id;
-            this.variationBarsLeft = 8; // Full 8-bar progression!
-            return chosen.label;
-        }
-        toggleMute() {
-            this.muted = !this.muted;
-            if (this.masterGain && this.ctx) {
-                this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.30, this.ctx.currentTime, 0.08);
-            }
-            muteBtn.textContent = this.muted ? 'AUDIO: MUTED' : 'AUDIO: LIQUID 160 BPM';
-        }
-        setOverdrive(active) {
-            if (!this.ctx) return;
-            this.masterFilter.frequency.setTargetAtTime(active ? 2200 : 460, this.ctx.currentTime, 0.45);
-        }
-        start() {
-            this.init();
-            if (this.ctx.state === 'suspended') this.ctx.resume();
-            if (this.isPlaying) return;
-            this.isPlaying = true;
-            this.step = 0;
-            this.barCount = 0;
-            this.variationMode = null;
-            this.variationBarsLeft = 0;
-            this.nextNoteTime = this.ctx.currentTime + 0.05;
-            this.scheduler();
-        }
 
-        scheduler() {
-            if (!this.isPlaying) return;
-            // Schedule all steps within the next 100ms using exact hardware audio clock
-            while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
-                this.scheduleStep(this.step, this.nextNoteTime);
-                this.nextNoteTime += this.stepTime;
-                this.step++;
-                if (this.step % 16 === 0) this.barCount++;
-            }
-            this.timer = setTimeout(() => this.scheduler(), 25);
-        }
-
-        scheduleStep(stepIndex, now) {
-            const s = stepIndex % 16;
-            const isSecondHalf = s >= 8;
-
-            if (s === 0 && this.variationBarsLeft > 0) {
-                this.variationBarsLeft--;
-                if (this.variationBarsLeft === 0) this.variationMode = null;
+            function loadHighScores() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(HS_STORAGE_KEY));
+                    if (Array.isArray(saved) && saved.length > 0) return saved;
+                } catch (e) { }
+                return [...DEFAULT_SCORES];
             }
 
-            if (s === 0 || s === 10) this.playSoftKick(now);
-            if (s === 4 || s === 12) this.playRimSnare(now, isSecondHalf ? 0.28 : 0.16);
-            if (s % 2 === 0 || isSecondHalf) this.playShaker(now, isSecondHalf ? 0.06 : 0.025, s % 4 === 2);
+            function saveHighScores(list) {
+                try { localStorage.setItem(HS_STORAGE_KEY, JSON.stringify(list)); } catch (e) { }
+            }
 
-            if (this.variationMode === 'PERC') {
-                const secondHalfOf8Bars = this.variationBarsLeft <= 4;
-                if (s === 7 || s === 9 || s === 14 || s === 15 || (secondHalfOf8Bars && s === 11)) {
-                    this.playRimSnare(now, s === 15 ? 0.20 : 0.11);
+            function renderHighScores() {
+                if (!hsListEl) return;
+                hsListEl.innerHTML = loadHighScores()
+                    .map((entry, idx) => `<div style="display:flex; justify-content:space-between; gap:18px; border-bottom:1px solid rgba(74,114,176,0.25); padding:2px 0;">
+                <span><strong style="color:#E14B4B;">${idx + 1}.</strong> <strong>${entry.name}</strong> <span style="color:#8fb3e8; font-size:10px;">(${entry.node})</span></span>
+                <span style="color:#38e89e; font-weight:bold;">${Math.floor(entry.score).toLocaleString()}</span>
+              </div>`)
+                    .join('');
+            }
+
+            let pendingScoreRecord = null;
+            if (hsSaveBtn) {
+                hsSaveBtn.addEventListener('click', () => {
+                    if (!pendingScoreRecord) return;
+                    const cleanName = (hsNameInput.value || 'APL').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'APL';
+                    const list = loadHighScores();
+                    list.push({ name: cleanName, score: pendingScoreRecord.score, node: pendingScoreRecord.node });
+                    list.sort((a, b) => b.score - a.score);
+                    saveHighScores(list.slice(0, 5));
+                    pendingScoreRecord = null;
+                    hsEntry.style.display = 'none';
+                    renderHighScores();
+                });
+            }
+            if (hsResetBtn) {
+                hsResetBtn.addEventListener('click', () => {
+                    saveHighScores([...DEFAULT_SCORES]);
+                    pendingScoreRecord = null;
+                    if (hsEntry) hsEntry.style.display = 'none';
+                    renderHighScores();
+                });
+            }
+            renderHighScores();
+
+            let pauseBtn = document.getElementById('pause-btn');
+            if (!pauseBtn && muteBtn && muteBtn.parentElement) {
+                pauseBtn = document.createElement('button');
+                pauseBtn.id = 'pause-btn';
+                pauseBtn.textContent = 'PAUSE [P]';
+                Object.assign(pauseBtn.style, {
+                    pointerEvents: 'auto', marginTop: '6px', marginLeft: '5px',
+                    background: 'rgba(8,30,66,0.9)', color: '#8fb3e8',
+                    border: '1px solid #4a72b0', padding: '4px 10px',
+                    fontSize: '11px', cursor: 'pointer', borderRadius: '3px'
+                });
+                muteBtn.parentElement.appendChild(pauseBtn);
+            }
+
+            let W, H;
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class LiquidDnBSynth {
+                constructor() {
+                    this.ctx = null;
+                    this.isPlaying = false;
+                    this.muted = false;
+                    this.bpm = 160;
+                    this.stepTime = (60 / this.bpm) / 4;
+                    this.step = 0;
+                    this.barCount = 0;
+                    this.nextNoteTime = 0;
+                    this.timer = null;
+                    this.masterFilter = null;
+                    this.masterGain = null;
+                    this.variationMode = null;
+                    this.variationBarsLeft = 0;
+                    this.pattern = [
+                        82.41, 87.31, 82.41, 87.31, 82.41, 87.31, 82.41, 98.00,
+                        110.00, 123.47, 110.00, 130.81, 110.00, 123.47, 110.00, 146.83
+                    ];
                 }
-                if (s % 2 === 1) {
-                    this.playShaker(now, secondHalfOf8Bars ? 0.055 : 0.04, s === 11);
+                init() {
+                    if (this.ctx) return;
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterFilter = this.ctx.createBiquadFilter();
+                    this.masterFilter.type = 'lowpass';
+                    this.masterFilter.frequency.value = 460;
+                    this.masterFilter.Q.value = 1.1;
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = 0.30;
+                    this.masterFilter.connect(this.masterGain);
+                    this.masterGain.connect(this.ctx.destination);
                 }
-            }
+                triggerVariation() {
+                    const modes = [
+                        { id: 'PAD', label: 'AUDIO MOD: SUB ROLLER (8 BARS)' },
+                        { id: 'PERC', label: 'AUDIO MOD: AMEN SHUFFLE (8 BARS)' },
+                        { id: 'ARP', label: 'AUDIO MOD: HARMONIC ARP (8 BARS)' }
+                    ];
+                    const pool = modes.filter(m => m.id !== this.variationMode);
+                    const chosen = pool[Math.floor(Math.random() * pool.length)];
+                    this.variationMode = chosen.id;
+                    this.variationBarsLeft = 8;
+                    return chosen.label;
+                }
+                toggleMute() {
+                    this.muted = !this.muted;
+                    if (this.masterGain && this.ctx) {
+                        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.30, this.ctx.currentTime, 0.08);
+                    }
+                    muteBtn.textContent = this.muted ? 'AUDIO: MUTED' : 'AUDIO: LIQUID 160 BPM';
+                }
+                setOverdrive(active) {
+                    if (!this.ctx) return;
+                    this.masterFilter.frequency.setTargetAtTime(active ? 2200 : 460, this.ctx.currentTime, 0.45);
+                }
+                start() {
+                    this.init();
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    if (this.isPlaying) return;
+                    this.isPlaying = true;
+                    this.step = 0;
+                    this.barCount = 0;
+                    this.variationMode = null;
+                    this.variationBarsLeft = 0;
+                    this.nextNoteTime = this.ctx.currentTime + 0.05;
+                    this.scheduler();
+                }
+                scheduler() {
+                    if (!this.isPlaying) return;
+                    while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
+                        this.scheduleStep(this.step, this.nextNoteTime);
+                        this.nextNoteTime += this.stepTime;
+                        this.step++;
+                        if (this.step % 16 === 0) this.barCount++;
+                    }
+                    this.timer = setTimeout(() => this.scheduler(), 25);
+                }
+                scheduleStep(stepIndex, now) {
+                    const s = stepIndex % 16;
+                    const isSecondHalf = s >= 8;
+                    if (s === 0 && this.variationBarsLeft > 0) {
+                        this.variationBarsLeft--;
+                        if (this.variationBarsLeft === 0) this.variationMode = null;
+                    }
+                    if (s === 0 || s === 10) this.playSoftKick(now);
+                    if (s === 4 || s === 12) this.playRimSnare(now, isSecondHalf ? 0.28 : 0.16);
+                    if (s % 2 === 0 || isSecondHalf) this.playShaker(now, isSecondHalf ? 0.06 : 0.025, s % 4 === 2);
 
-            let freq = this.pattern[s];
-            if (this.barCount % 2 === 1 && (s === 11 || s === 15)) freq *= 2;
+                    if (this.variationMode === 'PERC') {
+                        const secondHalfOf8Bars = this.variationBarsLeft <= 4;
+                        if (s === 7 || s === 9 || s === 14 || s === 15 || (secondHalfOf8Bars && s === 11)) {
+                            this.playRimSnare(now, s === 15 ? 0.20 : 0.11);
+                        }
+                        if (s % 2 === 1) this.playShaker(now, secondHalfOf8Bars ? 0.055 : 0.04, s === 11);
+                    }
 
-            if (!isSecondHalf) {
-                if (s % 2 === 0 || s === 7) this.playLiquidBass(now, freq, 0.16, 170);
-            } else {
-                const crescendo = (s - 7) / 8;
-                this.playLiquidBass(now, freq, 0.18 + crescendo * 0.14, 260 + crescendo * 750);
-            }
-
-            // Tight, on-grid Sub Roller on steps 2, 6, 10, 14 (never smears over snares 4 & 12)
-            if (this.variationMode === 'PAD' && (s === 2 || s === 6 || s === 10 || s === 14)) {
-                const secondHalfOf8Bars = this.variationBarsLeft <= 4;
-                const rollerFreq = this.pattern[s] * (secondHalfOf8Bars ? 2 : 1);
-                const sweepCutoff = secondHalfOf8Bars ? 650 : 360;
-                this.playSubRoller(now, rollerFreq, sweepCutoff);
-            }
-
-            if (this.variationMode === 'ARP' && (s % 2 === 0 || s === 11 || s === 15)) {
-                const secondHalfOf8Bars = this.variationBarsLeft <= 4;
-                const arpMult = isSecondHalf ? (secondHalfOf8Bars ? 4 : 2) : 2;
-                this.playArpPluck(now, this.pattern[s] * arpMult, isSecondHalf ? 0.075 : 0.045);
-            }
-        }
-
-        playSoftKick(time) {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(105, time);
-            osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
-            gain.gain.setValueAtTime(0.65, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.20);
-            osc.connect(gain);
-            gain.connect(this.masterFilter);
-            osc.start(time);
-            osc.stop(time + 0.21);
-        }
-        playRimSnare(time, level) {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(320, time);
-            osc.frequency.exponentialRampToValueAtTime(140, time + 0.06);
-            gain.gain.setValueAtTime(level, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
-            osc.connect(gain);
-            gain.connect(this.masterFilter);
-            osc.start(time);
-            osc.stop(time + 0.09);
-        }
-        playShaker(time, level, open) {
-            const dur = open ? 0.06 : 0.025;
-            const bufferSize = this.ctx.sampleRate * dur;
-            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-            const noise = this.ctx.createBufferSource();
-            noise.buffer = buffer;
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.value = 5000;
-            const gain = this.ctx.createGain();
-            gain.gain.setValueAtTime(level, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.masterFilter);
-            noise.start(time);
-        }
-        playLiquidBass(time, freq, vol, cutoff) {
-            const osc = this.ctx.createOscillator();
-            const sub = this.ctx.createOscillator();
-            const filter = this.ctx.createBiquadFilter();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, time);
-            sub.type = 'sine';
-            sub.frequency.setValueAtTime(freq * 0.5, time);
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(cutoff, time);
-            filter.frequency.exponentialRampToValueAtTime(120, time + this.stepTime * 1.4);
-            gain.gain.setValueAtTime(vol, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + this.stepTime * 1.5);
-            osc.connect(filter);
-            sub.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.masterFilter);
-            osc.start(time);
-            sub.start(time);
-            osc.stop(time + this.stepTime * 1.55);
-            sub.stop(time + this.stepTime * 1.55);
-        }
-        playSubRoller(time, freq, cutoff) {
-            const osc1 = this.ctx.createOscillator();
-            const osc2 = this.ctx.createOscillator();
-            const filter = this.ctx.createBiquadFilter();
-            const gain = this.ctx.createGain();
-
-            osc1.type = 'triangle';
-            osc1.frequency.setValueAtTime(freq, time);
-            osc2.type = 'triangle';
-            osc2.frequency.setValueAtTime(freq * 1.006, time);
-
-            filter.type = 'lowpass';
-            filter.Q.value = 3.2;
-            filter.frequency.setValueAtTime(140, time);
-            filter.frequency.exponentialRampToValueAtTime(cutoff, time + this.stepTime * 0.7);
-            filter.frequency.exponentialRampToValueAtTime(130, time + this.stepTime * 1.4);
-
-            gain.gain.setValueAtTime(0.001, time);
-            gain.gain.linearRampToValueAtTime(0.11, time + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + this.stepTime * 1.45);
-
-            osc1.connect(filter);
-            osc2.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.masterFilter);
-
-            osc1.start(time);
-            osc2.start(time);
-            osc1.stop(time + this.stepTime * 1.5);
-            osc2.stop(time + this.stepTime * 1.5);
-        }
-
-        playArpPluck(time, freq, vol) {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, time);
-            gain.gain.setValueAtTime(vol, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + this.stepTime * 1.8);
-            osc.connect(gain);
-            gain.connect(this.masterFilter);
-            osc.start(time);
-            osc.stop(time + this.stepTime * 1.85);
-        }
-    }
-    const synth = new LiquidDnBSynth();
-
-    try { synth.start(); } catch (e) { }
-    const unlockAudio = () => {
-        synth.start();
-        window.removeEventListener('pointerdown', unlockAudio);
-        window.removeEventListener('keydown', unlockAudio);
-    };
-    window.addEventListener('pointerdown', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
-    muteBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        synth.start();
-        synth.toggleMute();
-    });
-
-    const FOV = 360;
-    const MAX_Z = 3400;
-    const WALL_SPACING = 1100;
-    const TUNNEL_W = 960;
-    const TUNNEL_H = 660;
-
-    const FACILITY_NODES = [
-        { name: 'HVAC-01', wall: '225, 75, 75', grid: '45, 115, 200' },
-        { name: 'BMS-CORE', wall: '0, 210, 255', grid: '35, 100, 185' },
-        { name: 'GRID-PWR', wall: '255, 175, 60', grid: '60, 105, 180' },
-        { name: 'CLOUD-DC', wall: '56, 232, 158', grid: '35, 120, 185' }
-    ];
-
-    let running = false;
-    let paused = false;
-    let score = 0;
-    let distance = 0;
-    let sector = 1;
-    let screenShake = 0;
-
-    const player = {
-        x: 0,
-        y: 0.2,
-        vx: 0,
-        vy: 0,
-        throttle: 0.5,
-        hp: 100,
-        invulnTimer: 0,
-        orbs: 0,
-        overdriveTimer: 0,
-        trail: []
-    };
-
-    let walls = [];
-    let orbs = [];
-    let particles = [];
-    let popups = [];
-
-    function spawnPopup(x, y, z, text, color = '#38e89e') {
-        popups.push({ x, y, z, text, color, life: 1.0 });
-    }
-
-    function togglePause() {
-        if (!running) return;
-        paused = !paused;
-        if (pauseBtn) {
-            pauseBtn.textContent = paused ? 'RESUME [P]' : 'PAUSE [P]';
-            pauseBtn.style.borderColor = paused ? '#ffd000' : '#4a72b0';
-            pauseBtn.style.color = paused ? '#ffd000' : '#8fb3e8';
-        }
-        if (!paused) {
-            lastTime = performance.now();
-            requestAnimationFrame(loop);
-        } else {
-            draw();
-        }
-    }
-
-    if (pauseBtn) {
-        pauseBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            togglePause();
-        });
-    }
-
-    const keys = {};
-    window.addEventListener('keydown', e => {
-        if (document.activeElement === hsNameInput) return;
-        keys[e.code] = true;
-        if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
-    });
-    window.addEventListener('keyup', e => keys[e.code] = false);
-
-    let pointerActive = false;
-    let pointerTarget = { x: 0, y: 0 };
-    window.addEventListener('mousemove', e => {
-        if (!running || paused) return;
-        pointerActive = true;
-        pointerTarget.x = Math.max(-0.88, Math.min(0.88, ((e.clientX / W) - 0.5) * 2.2));
-        pointerTarget.y = Math.max(-0.88, Math.min(0.88, ((e.clientY / H) - 0.5) * 2.2));
-    });
-    window.addEventListener('keydown', () => {
-        if (document.activeElement !== hsNameInput) pointerActive = false;
-    });
-
-    let mouseBoost = false;
-    let mouseBrake = false;
-    canvas.addEventListener('mousedown', e => {
-        if (e.button === 0) mouseBrake = true;
-        if (e.button === 2) mouseBoost = true;
-    });
-    window.addEventListener('mouseup', e => {
-        if (e.button === 0) mouseBrake = false;
-        if (e.button === 2) mouseBoost = false;
-    });
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-    function getSpeedBand() {
-        const minSpd = Math.min(540, 280 + (sector - 1) * 45);
-        const maxSpd = Math.min(920, 620 + (sector - 1) * 55);
-        return { minSpd, maxSpd };
-    }
-
-    function resetGame() {
-        score = 0;
-        distance = 0;
-        sector = 1;
-        screenShake = 0;
-        paused = false;
-
-        if (pauseBtn) {
-            pauseBtn.textContent = 'PAUSE [P]';
-            pauseBtn.style.borderColor = '#4a72b0';
-            pauseBtn.style.color = '#8fb3e8';
-        }
-
-        player.x = 0;
-        player.y = 0.2;
-        player.vx = 0;
-        player.vy = 0;
-        player.throttle = 0.5;
-        player.hp = 100;
-        player.invulnTimer = 0;
-        player.orbs = 0;
-        player.overdriveTimer = 0;
-        player.trail = [];
-
-        walls = [];
-        orbs = [];
-        particles = [];
-        popups = [];
-
-        for (let z = 1600; z <= MAX_Z + WALL_SPACING; z += WALL_SPACING) {
-            spawnWall(z);
-        }
-
-        synth.setOverdrive(false);
-        synth.start();
-        updateHUD();
-    }
-
-    function spawnWall(zPos) {
-        const gapW = Math.max(0.68, 0.88 - (sector - 1) * 0.025);
-        const gapH = Math.max(0.70, 0.90 - (sector - 1) * 0.025);
-
-        const maxOffsetX = 1 - gapW * 0.52;
-        const maxOffsetY = 1 - gapH * 0.52;
-
-        const gapX = (Math.random() * 2 - 1) * maxOffsetX;
-        const gapY = (Math.random() * 2 - 1) * maxOffsetY;
-
-        const driftAmp = sector >= 2 ? Math.min(0.22, (sector - 1) * 0.05) : 0;
-        const driftPhase = Math.random() * Math.PI * 2;
-
-        walls.push({
-            z: zPos,
-            baseGapX: gapX,
-            gapX,
-            gapY,
-            gapW,
-            gapH,
-            driftAmp,
-            driftPhase,
-            passed: false,
-            shattered: false
-        });
-
-        // Standard green SLA Data Packet (80% chance)
-        if (Math.random() < 0.80) {
-            orbs.push({
-                type: 'SLA',
-                z: zPos - WALL_SPACING * 0.45,
-                x: Math.max(-0.7, Math.min(0.7, gapX + (Math.random() - 0.5) * 0.25)),
-                y: Math.max(-0.7, Math.min(0.7, gapY + (Math.random() - 0.5) * 0.25)),
-                collected: false
-            });
-        }
-
-        // Rare Violet Audio Mod Diamond (~22% chance) for 4-bar musical variations
-        if (Math.random() < 0.22) {
-            orbs.push({
-                type: 'AUDIO',
-                z: zPos - WALL_SPACING * 0.72,
-                x: Math.max(-0.75, Math.min(0.75, -gapX * 0.5 + (Math.random() - 0.5) * 0.35)),
-                y: Math.max(-0.75, Math.min(0.75, gapY + (Math.random() - 0.5) * 0.45)),
-                collected: false
-            });
-        }
-    }
-
-    function spawnExplosion(x, y, z, color, count = 18) {
-        for (let i = 0; i < count; i++) {
-            particles.push({
-                x, y, z,
-                vx: (Math.random() - 0.5) * 1.4,
-                vy: (Math.random() - 0.5) * 1.4,
-                vz: (Math.random() - 0.5) * 260,
-                life: 1.0,
-                color
-            });
-        }
-    }
-
-    function project(nx, ny, z, bankAngle) {
-        const scale = FOV / Math.max(10, z);
-        const worldX = nx * (TUNNEL_W * 0.5);
-        const worldY = ny * (TUNNEL_H * 0.5);
-
-        const cos = Math.cos(bankAngle);
-        const sin = Math.sin(bankAngle);
-        const rx = worldX * cos - worldY * sin;
-        const ry = worldX * sin + worldY * cos;
-
-        const vpX = W * 0.5 - player.x * 65;
-        const vpY = H * 0.5 - player.y * 40;
-
-        return {
-            x: vpX + rx * scale,
-            y: vpY + ry * scale,
-            scale
-        };
-    }
-
-    function updateHUD() {
-        const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
-        const { minSpd, maxSpd } = getSpeedBand();
-        const activeSpd = (minSpd + (maxSpd - minSpd) * player.throttle) * (player.overdriveTimer > 0 ? 1.2 : 1.0);
-
-        scoreEl.textContent = Math.floor(score);
-        sectorEl.textContent = node.name;
-        speedEl.textContent = `${(activeSpd / 420).toFixed(1)}x [${Math.round(player.throttle * 100)}%]`;
-
-        hpText.textContent = `${Math.max(0, Math.round(player.hp))}%`;
-        hpBar.style.width = `${Math.max(0, player.hp)}%`;
-
-        if (player.overdriveTimer > 0) {
-            modeLabel.textContent = 'SYS: GOLDEN FLOW';
-            modeLabel.style.color = '#ffd000';
-            odBar.style.width = `${(player.overdriveTimer / 7.0) * 100}%`;
-        } else {
-            const rank = player.orbs >= 3 ? 'MK-II GLIDER' : 'MK-I GLIDER';
-            modeLabel.textContent = `SYS: ${rank}`;
-            modeLabel.style.color = '#8fb3e8';
-            odBar.style.width = `${(player.orbs / 5) * 100}%`;
-        }
-    }
-    let lastTime = performance.now();
-
-    function update(dt) {
-        const boosting = keys['KeyE'] || keys['Space'] || mouseBoost;
-        const braking = keys['KeyQ'] || keys['ShiftLeft'] || keys['ShiftRight'] || mouseBrake;
-
-        if (boosting && !braking) {
-            player.throttle = Math.min(1.0, player.throttle + 1.4 * dt);
-        } else if (braking && !boosting) {
-            player.throttle = Math.max(0.0, player.throttle - 1.4 * dt);
-        } else {
-            player.throttle += (0.5 - player.throttle) * 2.5 * dt;
-        }
-
-        const { minSpd, maxSpd } = getSpeedBand();
-        const baseCurrent = minSpd + (maxSpd - minSpd) * player.throttle;
-        const currentSpeed = baseCurrent * (player.overdriveTimer > 0 ? 1.2 : 1.0);
-
-        if (synth.masterFilter && synth.ctx && player.overdriveTimer <= 0) {
-            synth.masterFilter.frequency.setTargetAtTime(360 + player.throttle * 340, synth.ctx.currentTime, 0.12);
-        }
-
-        const speedBonus = 0.75 + player.throttle * 0.75;
-        distance += currentSpeed * dt;
-        score += currentSpeed * dt * 0.15 * speedBonus * (player.overdriveTimer > 0 ? 2 : 1);
-
-        const newSector = 1 + Math.floor(distance / 9500);
-        if (newSector > sector) {
-            sector = newSector;
-        }
-
-        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
-
-        if (player.overdriveTimer > 0) {
-            player.overdriveTimer -= dt;
-            if (player.overdriveTimer <= 0) {
-                player.overdriveTimer = 0;
-                synth.setOverdrive(false);
-            }
-        }
-
-        if (pointerActive) {
-            const prevX = player.x;
-            const prevY = player.y;
-            const followRate = 1 - Math.pow(0.0004, dt);
-            player.x += (pointerTarget.x - player.x) * followRate;
-            player.y += (pointerTarget.y - player.y) * followRate;
-            player.vx = (player.x - prevX) / Math.max(0.001, dt);
-            player.vy = (player.y - prevY) / Math.max(0.001, dt);
-        } else {
-            const accel = 4.5;
-            const damping = Math.pow(0.03, dt);
-
-            if (keys['ArrowLeft'] || keys['KeyA']) player.vx -= accel * dt;
-            if (keys['ArrowRight'] || keys['KeyD']) player.vx += accel * dt;
-            if (keys['ArrowUp'] || keys['KeyW']) player.vy -= accel * dt;
-            if (keys['ArrowDown'] || keys['KeyS']) player.vy += accel * dt;
-
-            player.vx *= damping;
-            player.vy *= damping;
-            player.x = Math.max(-0.88, Math.min(0.88, player.x + player.vx * dt));
-            player.y = Math.max(-0.88, Math.min(0.88, player.y + player.vy * dt));
-        }
-
-        player.trail.unshift({ x: player.x, y: player.y });
-        if (player.trail.length > 12) player.trail.pop();
-
-        const playerZ = 220;
-
-        for (let i = orbs.length - 1; i >= 0; i--) {
-            const o = orbs[i];
-            o.z -= currentSpeed * dt;
-
-            if (!o.collected && Math.abs(o.z - playerZ) < 65) {
-                const dx = o.x - player.x;
-                const dy = o.y - player.y;
-                if (Math.hypot(dx, dy) < 0.27) {
-                    o.collected = true;
-
-                    if (o.type === 'AUDIO') {
-                        score += 400;
-                        const modLabel = synth.triggerVariation();
-                        spawnExplosion(o.x, o.y, o.z, '#d966ff', 20);
-                        spawnPopup(o.x, o.y - 0.08, o.z, modLabel, '#e08aff');
+                    let freq = this.pattern[s];
+                    if (this.barCount % 2 === 1 && (s === 11 || s === 15)) freq *= 2;
+                    if (!isSecondHalf) {
+                        if (s % 2 === 0 || s === 7) this.playLiquidBass(now, freq, 0.16, 170);
                     } else {
-                        score += 250;
-                        player.hp = Math.min(100, player.hp + 25);
-                        player.orbs++;
-                        spawnExplosion(o.x, o.y, o.z, '#38e89e', 14);
+                        const crescendo = (s - 7) / 8;
+                        this.playLiquidBass(now, freq, 0.18 + crescendo * 0.14, 260 + crescendo * 750);
+                    }
 
-                        if (player.orbs >= 5) {
-                            player.orbs = 0;
-                            player.overdriveTimer = 7.0;
-                            synth.setOverdrive(true);
-                            spawnPopup(o.x, o.y - 0.08, o.z, 'GOLDEN FLOW // OVERRIDE', '#ffd000');
-                        } else {
-                            spawnPopup(o.x, o.y - 0.06, o.z, '+250 SLA PATCH // +25% HP', '#38e89e');
+                    if (this.variationMode === 'PAD' && (s === 2 || s === 6 || s === 10 || s === 14)) {
+                        const secondHalfOf8Bars = this.variationBarsLeft <= 4;
+                        this.playSubRoller(now, this.pattern[s] * (secondHalfOf8Bars ? 2 : 1), secondHalfOf8Bars ? 650 : 360);
+                    }
+                    if (this.variationMode === 'ARP' && (s % 2 === 0 || s === 11 || s === 15)) {
+                        const secondHalfOf8Bars = this.variationBarsLeft <= 4;
+                        this.playArpPluck(now, this.pattern[s] * (isSecondHalf && secondHalfOf8Bars ? 4 : 2), isSecondHalf ? 0.075 : 0.045);
+                    }
+                }
+                playSoftKick(time) {
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(105, time);
+                    osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
+                    gain.gain.setValueAtTime(0.65, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.20);
+                    osc.connect(gain); gain.connect(this.masterFilter);
+                    osc.start(time); osc.stop(time + 0.21);
+                }
+                playRimSnare(time, level) {
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, time);
+                    osc.frequency.exponentialRampToValueAtTime(140, time + 0.06);
+                    gain.gain.setValueAtTime(level, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+                    osc.connect(gain); gain.connect(this.masterFilter);
+                    osc.start(time); osc.stop(time + 0.09);
+                }
+                playShaker(time, level, open) {
+                    const dur = open ? 0.06 : 0.025;
+                    const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+                    const noise = this.ctx.createBufferSource(); noise.buffer = buffer;
+                    const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 5000;
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(level, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                    noise.connect(filter); filter.connect(gain); gain.connect(this.masterFilter);
+                    noise.start(time);
+                }
+                playLiquidBass(time, freq, vol, cutoff) {
+                    const osc = this.ctx.createOscillator(), sub = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, time);
+                    sub.type = 'sine'; sub.frequency.setValueAtTime(freq * 0.5, time);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(cutoff, time);
+                    filter.frequency.exponentialRampToValueAtTime(120, time + this.stepTime * 1.4);
+                    gain.gain.setValueAtTime(vol, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + this.stepTime * 1.5);
+                    osc.connect(filter); sub.connect(filter); filter.connect(gain); gain.connect(this.masterFilter);
+                    osc.start(time); sub.start(time);
+                    osc.stop(time + this.stepTime * 1.55); sub.stop(time + this.stepTime * 1.55);
+                }
+                playSubRoller(time, freq, cutoff) {
+                    const osc1 = this.ctx.createOscillator(), osc2 = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+                    osc1.type = 'triangle'; osc1.frequency.setValueAtTime(freq, time);
+                    osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 1.006, time);
+                    filter.type = 'lowpass'; filter.Q.value = 3.2;
+                    filter.frequency.setValueAtTime(140, time);
+                    filter.frequency.exponentialRampToValueAtTime(cutoff, time + this.stepTime * 0.7);
+                    filter.frequency.exponentialRampToValueAtTime(130, time + this.stepTime * 1.4);
+                    gain.gain.setValueAtTime(0.001, time);
+                    gain.gain.linearRampToValueAtTime(0.11, time + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + this.stepTime * 1.45);
+                    osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(this.masterFilter);
+                    osc1.start(time); osc2.start(time);
+                    osc1.stop(time + this.stepTime * 1.5); osc2.stop(time + this.stepTime * 1.5);
+                }
+                playArpPluck(time, freq, vol) {
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, time);
+                    gain.gain.setValueAtTime(vol, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + this.stepTime * 1.8);
+                    osc.connect(gain); gain.connect(this.masterFilter);
+                    osc.start(time); osc.stop(time + this.stepTime * 1.85);
+                }
+            }
+            const synth = new LiquidDnBSynth();
+
+            try { synth.start(); } catch (e) { }
+            const unlockAudio = () => {
+                synth.start();
+                window.removeEventListener('pointerdown', unlockAudio);
+                window.removeEventListener('keydown', unlockAudio);
+            };
+            window.addEventListener('pointerdown', unlockAudio);
+            window.addEventListener('keydown', unlockAudio);
+            muteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                synth.start();
+                synth.toggleMute();
+            });
+
+            const FOV = 360;
+            const MAX_Z = 3400;
+            const WALL_SPACING = 1100;
+            const TUNNEL_W = 960;
+            const TUNNEL_H = 660;
+
+            const FACILITY_NODES = [
+                { name: 'HVAC-01', wall: '225, 75, 75', grid: '45, 115, 200' },
+                { name: 'BMS-CORE', wall: '0, 210, 255', grid: '35, 100, 185' },
+                { name: 'GRID-PWR', wall: '255, 175, 60', grid: '60, 105, 180' },
+                { name: 'CLOUD-DC', wall: '56, 232, 158', grid: '35, 120, 185' }
+            ];
+
+            let running = false;
+            let paused = false;
+            let score = 0;
+            let distance = 0;
+            let sector = 1;
+            let screenShake = 0;
+
+            const player = {
+                x: 0,
+                y: 0.2,
+                vx: 0,
+                vy: 0,
+                throttle: 0.5,
+                hp: 100,
+                invulnTimer: 0,
+                orbs: 0,
+                overdriveTimer: 0,
+                trail: []
+            };
+
+            let walls = [];
+            let orbs = [];
+            let particles = [];
+            let popups = [];
+
+            function spawnPopup(x, y, z, text, color = '#38e89e') {
+                popups.push({ x, y, z, text, color, life: 1.0 });
+            }
+
+            function togglePause() {
+                if (!running) return;
+                paused = !paused;
+                if (pauseBtn) {
+                    pauseBtn.textContent = paused ? 'RESUME [P]' : 'PAUSE [P]';
+                    pauseBtn.style.borderColor = paused ? '#ffd000' : '#4a72b0';
+                    pauseBtn.style.color = paused ? '#ffd000' : '#8fb3e8';
+                }
+                if (!paused) {
+                    lastTime = performance.now();
+                    requestAnimationFrame(loop);
+                } else {
+                    draw();
+                }
+            }
+
+            if (pauseBtn) {
+                pauseBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    togglePause();
+                });
+            }
+
+            const keys = {};
+            window.addEventListener('keydown', e => {
+                if (document.activeElement === hsNameInput) return;
+                keys[e.code] = true;
+                if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+            });
+            window.addEventListener('keyup', e => keys[e.code] = false);
+
+            let pointerActive = false;
+            let pointerTarget = { x: 0, y: 0 };
+            window.addEventListener('mousemove', e => {
+                if (!running || paused) return;
+                pointerActive = true;
+                pointerTarget.x = Math.max(-0.88, Math.min(0.88, ((e.clientX / W) - 0.5) * 2.2));
+                pointerTarget.y = Math.max(-0.88, Math.min(0.88, ((e.clientY / H) - 0.5) * 2.2));
+            });
+            window.addEventListener('keydown', () => {
+                if (document.activeElement !== hsNameInput) pointerActive = false;
+            });
+
+            let mouseBoost = false;
+            let mouseBrake = false;
+            canvas.addEventListener('mousedown', e => {
+                if (e.button === 0) mouseBrake = true;
+                if (e.button === 2) mouseBoost = true;
+            });
+            window.addEventListener('mouseup', e => {
+                if (e.button === 0) mouseBrake = false;
+                if (e.button === 2) mouseBoost = false;
+            });
+            canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+            function getSpeedBand() {
+                const minSpd = Math.min(540, 280 + (sector - 1) * 45);
+                const maxSpd = Math.min(920, 620 + (sector - 1) * 55);
+                return { minSpd, maxSpd };
+            }
+
+            function resetGame() {
+                score = 0;
+                distance = 0;
+                sector = 1;
+                screenShake = 0;
+                paused = false;
+
+                if (pauseBtn) {
+                    pauseBtn.textContent = 'PAUSE [P]';
+                    pauseBtn.style.borderColor = '#4a72b0';
+                    pauseBtn.style.color = '#8fb3e8';
+                }
+
+                player.x = 0;
+                player.y = 0.2;
+                player.vx = 0;
+                player.vy = 0;
+                player.throttle = 0.5;
+                player.hp = 100;
+                player.invulnTimer = 0;
+                player.orbs = 0;
+                player.overdriveTimer = 0;
+                player.trail = [];
+
+                walls = [];
+                orbs = [];
+                particles = [];
+                popups = [];
+
+                for (let z = 1600; z <= MAX_Z + WALL_SPACING; z += WALL_SPACING) {
+                    spawnWall(z);
+                }
+
+                synth.setOverdrive(false);
+                synth.start();
+                updateHUD();
+            }
+
+            function spawnWall(zPos) {
+                const gapW = Math.max(0.68, 0.88 - (sector - 1) * 0.025);
+                const gapH = Math.max(0.70, 0.90 - (sector - 1) * 0.025);
+
+                const maxOffsetX = 1 - gapW * 0.52;
+                const maxOffsetY = 1 - gapH * 0.52;
+
+                const gapX = (Math.random() * 2 - 1) * maxOffsetX;
+                const gapY = (Math.random() * 2 - 1) * maxOffsetY;
+
+                const driftAmp = sector >= 2 ? Math.min(0.22, (sector - 1) * 0.05) : 0;
+                const driftPhase = Math.random() * Math.PI * 2;
+
+                walls.push({
+                    z: zPos,
+                    baseGapX: gapX,
+                    gapX,
+                    gapY,
+                    gapW,
+                    gapH,
+                    driftAmp,
+                    driftPhase,
+                    passed: false,
+                    shattered: false
+                });
+
+                if (Math.random() < 0.80) {
+                    orbs.push({
+                        type: 'SLA',
+                        z: zPos - WALL_SPACING * 0.45,
+                        x: Math.max(-0.7, Math.min(0.7, gapX + (Math.random() - 0.5) * 0.25)),
+                        y: Math.max(-0.7, Math.min(0.7, gapY + (Math.random() - 0.5) * 0.25)),
+                        collected: false
+                    });
+                }
+
+                if (Math.random() < 0.22) {
+                    orbs.push({
+                        type: 'AUDIO',
+                        z: zPos - WALL_SPACING * 0.72,
+                        x: Math.max(-0.75, Math.min(0.75, -gapX * 0.5 + (Math.random() - 0.5) * 0.35)),
+                        y: Math.max(-0.75, Math.min(0.75, gapY + (Math.random() - 0.5) * 0.45)),
+                        collected: false
+                    });
+                }
+            }
+
+            function spawnExplosion(x, y, z, color, count = 18) {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x, y, z,
+                        vx: (Math.random() - 0.5) * 1.4,
+                        vy: (Math.random() - 0.5) * 1.4,
+                        vz: (Math.random() - 0.5) * 260,
+                        life: 1.0,
+                        color
+                    });
+                }
+            }
+
+            function project(nx, ny, z, bankAngle) {
+                const scale = FOV / Math.max(10, z);
+                const worldX = nx * (TUNNEL_W * 0.5);
+                const worldY = ny * (TUNNEL_H * 0.5);
+
+                const cos = Math.cos(bankAngle);
+                const sin = Math.sin(bankAngle);
+                const rx = worldX * cos - worldY * sin;
+                const ry = worldX * sin + worldY * cos;
+
+                const vpX = W * 0.5 - player.x * 65;
+                const vpY = H * 0.5 - player.y * 40;
+
+                return {
+                    x: vpX + rx * scale,
+                    y: vpY + ry * scale,
+                    scale
+                };
+            }
+
+            function updateHUD() {
+                const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
+                const { minSpd, maxSpd } = getSpeedBand();
+                const activeSpd = (minSpd + (maxSpd - minSpd) * player.throttle) * (player.overdriveTimer > 0 ? 1.2 : 1.0);
+
+                scoreEl.textContent = Math.floor(score);
+                sectorEl.textContent = node.name;
+                speedEl.textContent = `${(activeSpd / 420).toFixed(1)}x [${Math.round(player.throttle * 100)}%]`;
+
+                hpText.textContent = `${Math.max(0, Math.round(player.hp))}%`;
+                hpBar.style.width = `${Math.max(0, player.hp)}%`;
+
+                if (player.overdriveTimer > 0) {
+                    modeLabel.textContent = 'SYS: GOLDEN FLOW';
+                    modeLabel.style.color = '#ffd000';
+                    odBar.style.width = `${(player.overdriveTimer / 7.0) * 100}%`;
+                } else {
+                    const rank = player.orbs >= 3 ? 'MK-II GLIDER' : 'MK-I GLIDER';
+                    modeLabel.textContent = `SYS: ${rank}`;
+                    modeLabel.style.color = '#8fb3e8';
+                    odBar.style.width = `${(player.orbs / 5) * 100}%`;
+                }
+            }
+
+            let lastTime = performance.now();
+
+            function update(dt) {
+                const boosting = keys['KeyE'] || keys['Space'] || mouseBoost;
+                const braking = keys['KeyQ'] || keys['ShiftLeft'] || keys['ShiftRight'] || mouseBrake;
+
+                if (boosting && !braking) {
+                    player.throttle = Math.min(1.0, player.throttle + 1.4 * dt);
+                } else if (braking && !boosting) {
+                    player.throttle = Math.max(0.0, player.throttle - 1.4 * dt);
+                } else {
+                    player.throttle += (0.5 - player.throttle) * 2.5 * dt;
+                }
+
+                const { minSpd, maxSpd } = getSpeedBand();
+                const baseCurrent = minSpd + (maxSpd - minSpd) * player.throttle;
+                const currentSpeed = baseCurrent * (player.overdriveTimer > 0 ? 1.2 : 1.0);
+
+                if (synth.masterFilter && synth.ctx && player.overdriveTimer <= 0) {
+                    synth.masterFilter.frequency.setTargetAtTime(360 + player.throttle * 340, synth.ctx.currentTime, 0.12);
+                }
+
+                const speedBonus = 0.75 + player.throttle * 0.75;
+                distance += currentSpeed * dt;
+                score += currentSpeed * dt * 0.15 * speedBonus * (player.overdriveTimer > 0 ? 2 : 1);
+
+                const newSector = 1 + Math.floor(distance / 9500);
+                if (newSector > sector) sector = newSector;
+
+                if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+
+                if (player.overdriveTimer > 0) {
+                    player.overdriveTimer -= dt;
+                    if (player.overdriveTimer <= 0) {
+                        player.overdriveTimer = 0;
+                        synth.setOverdrive(false);
+                    }
+                }
+
+                if (pointerActive) {
+                    const prevX = player.x;
+                    const prevY = player.y;
+                    const followRate = 1 - Math.pow(0.0004, dt);
+                    player.x += (pointerTarget.x - player.x) * followRate;
+                    player.y += (pointerTarget.y - player.y) * followRate;
+                    player.vx = (player.x - prevX) / Math.max(0.001, dt);
+                    player.vy = (player.y - prevY) / Math.max(0.001, dt);
+                } else {
+                    const accel = 4.5;
+                    const damping = Math.pow(0.03, dt);
+
+                    if (keys['ArrowLeft'] || keys['KeyA']) player.vx -= accel * dt;
+                    if (keys['ArrowRight'] || keys['KeyD']) player.vx += accel * dt;
+                    if (keys['ArrowUp'] || keys['KeyW']) player.vy -= accel * dt;
+                    if (keys['ArrowDown'] || keys['KeyS']) player.vy += accel * dt;
+
+                    player.vx *= damping;
+                    player.vy *= damping;
+                    player.x = Math.max(-0.88, Math.min(0.88, player.x + player.vx * dt));
+                    player.y = Math.max(-0.88, Math.min(0.88, player.y + player.vy * dt));
+                }
+
+                player.trail.unshift({ x: player.x, y: player.y });
+                if (player.trail.length > 12) player.trail.pop();
+
+                const playerZ = 220;
+
+                for (let i = orbs.length - 1; i >= 0; i--) {
+                    const o = orbs[i];
+                    o.z -= currentSpeed * dt;
+
+                    if (!o.collected && Math.abs(o.z - playerZ) < 65) {
+                        const dx = o.x - player.x;
+                        const dy = o.y - player.y;
+                        if (Math.hypot(dx, dy) < 0.27) {
+                            o.collected = true;
+                            if (o.type === 'AUDIO') {
+                                score += 400;
+                                const modLabel = synth.triggerVariation();
+                                spawnExplosion(o.x, o.y, o.z, '#d966ff', 20);
+                                spawnPopup(o.x, o.y - 0.08, o.z, modLabel, '#e08aff');
+                            } else {
+                                score += 250;
+                                player.hp = Math.min(100, player.hp + 25);
+                                player.orbs++;
+                                spawnExplosion(o.x, o.y, o.z, '#38e89e', 14);
+                                if (player.orbs >= 5) {
+                                    player.orbs = 0;
+                                    player.overdriveTimer = 7.0;
+                                    synth.setOverdrive(true);
+                                    spawnPopup(o.x, o.y - 0.08, o.z, 'GOLDEN FLOW // OVERRIDE', '#ffd000');
+                                } else {
+                                    spawnPopup(o.x, o.y - 0.06, o.z, '+250 SLA PATCH // +25% HP', '#38e89e');
+                                }
+                            }
                         }
                     }
+                    if (o.z < 10 || o.collected) orbs.splice(i, 1);
                 }
-            }
-            if (o.z < 10 || o.collected) orbs.splice(i, 1);
-        }
-
-        let maxWallZ = 0;
-        for (const w of walls) if (w.z > maxWallZ) maxWallZ = w.z;
-
-        for (let i = walls.length - 1; i >= 0; i--) {
-            const w = walls[i];
-            w.z -= currentSpeed * dt;
-
-            if (w.driftAmp > 0) {
-                w.driftPhase += dt * 1.1;
-                const limit = 1 - w.gapW * 0.52;
-                w.gapX = Math.max(-limit, Math.min(limit, w.baseGapX + Math.sin(w.driftPhase) * w.driftAmp));
-            }
-
-            if (!w.passed && !w.shattered && w.z <= playerZ && w.z >= playerZ - currentSpeed * dt - 25) {
-                const inGapX = Math.abs(player.x - w.gapX) < (w.gapW * 0.5 - 0.03);
-                const inGapY = Math.abs(player.y - w.gapY) < (w.gapH * 0.5 - 0.03);
-
-                if (inGapX && inGapY) {
-                    w.passed = true;
-                    const isFast = player.throttle > 0.72;
-                    const pts = (isFast ? 200 : 100) * sector;
-                    score += pts;
-                    spawnPopup(
-                        player.x,
-                        player.y - 0.12,
-                        playerZ,
-                        isFast ? `+${pts} OVERCLOCK PASS!` : `+${pts} NODE CLEAR`,
-                        isFast ? '#00d4ff' : '#8fb3e8'
-                    );
-                } else if (player.overdriveTimer > 0) {
-                    w.shattered = true;
-                    score += 300;
-                    spawnExplosion(player.x, player.y, playerZ, '#ffd000', 22);
-                    spawnPopup(player.x, player.y - 0.12, playerZ, '+300 FIREWALL BYPASSED', '#ffd000');
-                } else if (player.invulnTimer <= 0) {
-                    w.shattered = true;
-                    player.hp -= 30;
-                    player.invulnTimer = 1.2;
-                    screenShake = 8;
-                    spawnExplosion(player.x, player.y, playerZ, '#E14B4B', 20);
-                    spawnPopup(player.x, player.y - 0.12, playerZ, '-30% INTEGRITY // TICKET OPENED', '#ff6b6b');
-
-                    if (player.hp <= 0) {
-                        gameOver();
-                        return;
+                let maxWallZ = 0;
+                for (const w of walls) if (w.z > maxWallZ) maxWallZ = w.z;
+                for (let i = walls.length - 1; i >= 0; i--) {
+                    const w = walls[i];
+                    w.z -= currentSpeed * dt;
+                    if (w.driftAmp > 0) {
+                        w.driftPhase += dt * 1.1;
+                        const limit = 1 - w.gapW * 0.52;
+                        w.gapX = Math.max(-limit, Math.min(limit, w.baseGapX + Math.sin(w.driftPhase) * w.driftAmp));
+                    }
+                    if (!w.passed && !w.shattered && w.z <= playerZ && w.z >= playerZ - currentSpeed * dt - 25) {
+                        const inGapX = Math.abs(player.x - w.gapX) < (w.gapW * 0.5 - 0.03);
+                        const inGapY = Math.abs(player.y - w.gapY) < (w.gapH * 0.5 - 0.03);
+                        if (inGapX && inGapY) {
+                            w.passed = true;
+                            const isFast = player.throttle > 0.72;
+                            const pts = (isFast ? 200 : 100) * sector;
+                            score += pts;
+                            spawnPopup(
+                                player.x,
+                                player.y - 0.12,
+                                playerZ,
+                                isFast ? +${ pts } OVERCLOCK PASS! : +${ pts } NODE CLEAR,
+                                isFast ? '#00d4ff' : '#8fb3e8'
+                            );
+                        } else if (player.overdriveTimer > 0) {
+                            w.shattered = true;
+                            score += 300;
+                            spawnExplosion(player.x, player.y, playerZ, '#ffd000', 22);
+                            spawnPopup(player.x, player.y - 0.12, playerZ, '+300 FIREWALL BYPASSED', '#ffd000');
+                        } else if (player.invulnTimer <= 0) {
+                            w.shattered = true;
+                            player.hp -= 30;
+                            player.invulnTimer = 1.2;
+                            screenShake = 8;
+                            spawnExplosion(player.x, player.y, playerZ, '#E14B4B', 20);
+                            spawnPopup(player.x, player.y - 0.12, playerZ, '-30% INTEGRITY // TICKET OPENED', '#ff6b6b');
+                            if (player.hp <= 0) {
+                                gameOver();
+                                return;
+                            }
+                        }
+                    }
+                    if (w.z < 20) {
+                        walls.splice(i, 1);
+                        spawnWall(Math.max(MAX_Z, maxWallZ + WALL_SPACING));
                     }
                 }
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.z += p.vz * dt;
+                    p.life -= 1.6 * dt;
+                    if (p.life <= 0 || p.z < 10) particles.splice(i, 1);
+                }
+                for (let i = popups.length - 1; i >= 0; i--) {
+                    const pop = popups[i];
+                    pop.y -= 0.22 * dt;
+                    pop.z -= currentSpeed * 0.25 * dt;
+                    pop.life -= 0.85 * dt;
+                    if (pop.life <= 0) popups.splice(i, 1);
+                }
+                if (screenShake > 0) screenShake *= Math.pow(0.01, dt);
+                updateHUD();
+            }
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                ctx.save();
+                if (screenShake > 0.5) {
+                    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+                }
+
+                const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
+                const isOD = player.overdriveTimer > 0;
+                const activeWallRGB = isOD ? '255, 208, 0' : node.wall;
+                const activeGridRGB = isOD ? '180, 140, 20' : node.grid;
+                const bankAngle = Math.max(-0.28, Math.min(0.28, -player.vx * 0.14));
+
+                const ringSpacing = 320;
+                const offsetZ = distance % ringSpacing;
+                for (let z = ringSpacing - offsetZ + 40; z < MAX_Z; z += ringSpacing) {
+                    const alpha = Math.max(0, 1 - z / MAX_Z) * 0.5;
+                    const tl = project(-1, -1, z, bankAngle);
+                    const tr = project(1, -1, z, bankAngle);
+                    const br = project(1, 1, z, bankAngle);
+                    const bl = project(-1, 1, z, bankAngle);
+
+                    ctx.strokeStyle = `rgba(${activeGridRGB}, ${alpha})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(tl.x, tl.y);
+                    ctx.lineTo(tr.x, tr.y);
+                    ctx.lineTo(br.x, br.y);
+                    ctx.lineTo(bl.x, bl.y);
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+
+                const nearCorners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(c => project(c[0], c[1], 40, bankAngle));
+                const farCorners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(c => project(c[0], c[1], MAX_Z, bankAngle));
+                ctx.strokeStyle = `rgba(${activeGridRGB}, 0.55)`;
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 4; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(nearCorners[i].x, nearCorners[i].y);
+                    ctx.lineTo(farCorners[i].x, farCorners[i].y);
+                    ctx.stroke();
+                }
+
+                const sortedWalls = [...walls].sort((a, b) => b.z - a.z);
+                for (const w of sortedWalls) {
+                    if (w.shattered) continue;
+                    const depthAlpha = Math.max(0.05, Math.min(0.36, (1 - w.z / MAX_Z) * 0.48));
+                    const strokeAlpha = Math.max(0.18, Math.min(0.95, (1 - w.z / MAX_Z) * 1.1));
+
+                    const gx1 = w.gapX - w.gapW * 0.5;
+                    const gx2 = w.gapX + w.gapW * 0.5;
+                    const gy1 = w.gapY - w.gapH * 0.5;
+                    const gy2 = w.gapY + w.gapH * 0.5;
+
+                    const oTL = project(-1, -1, w.z, bankAngle);
+                    const oTR = project(1, -1, w.z, bankAngle);
+                    const oBR = project(1, 1, w.z, bankAngle);
+                    const oBL = project(-1, 1, w.z, bankAngle);
+
+                    const iTL = project(gx1, gy1, w.z, bankAngle);
+                    const iTR = project(gx2, gy1, w.z, bankAngle);
+                    const iBR = project(gx2, gy2, w.z, bankAngle);
+                    const iBL = project(gx1, gy2, w.z, bankAngle);
+
+                    ctx.fillStyle = `rgba(${activeWallRGB}, ${depthAlpha})`;
+                    ctx.beginPath();
+                    ctx.moveTo(oTL.x, oTL.y);
+                    ctx.lineTo(oTR.x, oTR.y);
+                    ctx.lineTo(oBR.x, oBR.y);
+                    ctx.lineTo(oBL.x, oBL.y);
+                    ctx.closePath();
+
+                    ctx.moveTo(iTL.x, iTL.y);
+                    ctx.lineTo(iBL.x, iBL.y);
+                    ctx.lineTo(iBR.x, iBR.y);
+                    ctx.lineTo(iTR.x, iTR.y);
+                    ctx.closePath();
+                    ctx.fill('evenodd');
+
+                    // Tilted 3D cutout border matching the rotated gap polygon
+                    ctx.strokeStyle = `rgba(${activeWallRGB}, ${strokeAlpha})`;
+                    ctx.lineWidth = Math.max(1.5, 4 * (1 - w.z / MAX_Z));
+                    ctx.beginPath();
+                    ctx.moveTo(iTL.x, iTL.y);
+                    ctx.lineTo(iTR.x, iTR.y);
+                    ctx.lineTo(iBR.x, iBR.y);
+                    ctx.lineTo(iBL.x, iBL.y);
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+
+                for (const o of orbs) {
+                    const p = project(o.x, o.y, o.z, bankAngle);
+                    const r = Math.max(5, 24 * p.scale);
+                    ctx.save();
+                    if (o.type === 'AUDIO') {
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(performance.now() * 0.003);
+                        ctx.beginPath();
+                        ctx.moveTo(0, -r * 1.25);
+                        ctx.lineTo(r * 1.1, 0);
+                        ctx.lineTo(0, r * 1.25);
+                        ctx.lineTo(-r * 1.1, 0);
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(217, 102, 255, 0.9)';
+                        ctx.shadowColor = '#d966ff';
+                        ctx.shadowBlur = 18;
+                        ctx.fill();
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(56, 232, 158, 0.9)';
+                        ctx.shadowColor = '#38e89e';
+                        ctx.shadowBlur = 16;
+                        ctx.fill();
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                for (const pt of particles) {
+                    const p = project(pt.x, pt.y, pt.z, bankAngle);
+                    const size = Math.max(2, 10 * p.scale * pt.life);
+                    ctx.fillStyle = pt.color;
+                    ctx.globalAlpha = pt.life;
+                    ctx.fillRect(p.x - size * 0.5, p.y - size * 0.5, size, size);
+                }
+                ctx.globalAlpha = 1;
+
+                ctx.textAlign = 'center';
+                for (const pop of popups) {
+                    const p = project(pop.x, pop.y, pop.z, bankAngle);
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+                    ctx.font = 'bold 14px "Segoe UI", monospace';
+                    ctx.fillStyle = pop.color;
+                    ctx.shadowColor = '#051229';
+                    ctx.shadowBlur = 6;
+                    ctx.fillText(pop.text, p.x, p.y);
+                    ctx.restore();
+                }
+
+                const shipZ = 220;
+                const shipRoll = Math.max(-0.62, Math.min(0.62, bankAngle + player.vx * 0.34));
+
+                if (player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 14) % 2 === 0) {
+                    const sp = project(player.x, player.y, shipZ, bankAngle);
+                    drawShipGeometry(sp.x, sp.y, 1.0, shipRoll);
+                }
+
+                if (isOD) {
+                    for (let idx = 1; idx < player.trail.length; idx++) {
+                        const t = player.trail[idx];
+                        const tp = project(t.x, t.y, Math.max(80, shipZ - idx * 10), bankAngle);
+                        ctx.globalAlpha = (1 - idx / player.trail.length) * 0.25;
+                        drawShipGeometry(tp.x, tp.y, 1.0, shipRoll);
+                    }
+                    ctx.globalAlpha = 1;
+                }
+
+                if (paused) {
+                    ctx.fillStyle = 'rgba(5, 18, 41, 0.55)';
+                    ctx.fillRect(0, 0, W, H);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 34px "Segoe UI", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SYSTEM PAUSED', W * 0.5, H * 0.5 - 10);
+                    ctx.font = '15px "Segoe UI", monospace';
+                    ctx.fillStyle = '#8fb3e8';
+                    ctx.fillText('Press [P] or [ESC] to resume glide', W * 0.5, H * 0.5 + 22);
+                }
+
+                ctx.restore();
             }
 
-            if (w.z < 20) {
-                walls.splice(i, 1);
-                spawnWall(Math.max(MAX_Z, maxWallZ + WALL_SPACING));
-            }
-        }
+            function drawShipGeometry(cx, cy, scale, roll) {
+                const isOD = player.overdriveTimer > 0;
+                const pitchTilt = Math.max(-18, Math.min(18, player.vy * 8));
+                const yawTilt = Math.max(-14, Math.min(14, player.vx * 6));
+                const wingPitchScale = Math.max(0.32, Math.min(0.62, 0.46 + player.vy * 0.06));
+                const flameLen = 12 + player.throttle * 26 + (isOD ? 14 : 0) + Math.random() * 5;
 
-        for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.z += p.vz * dt;
-            p.life -= 1.6 * dt;
-            if (p.life <= 0 || p.z < 10) particles.splice(i, 1);
-        }
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(roll);
 
-        for (let i = popups.length - 1; i >= 0; i--) {
-            const pop = popups[i];
-            pop.y -= 0.22 * dt;
-            pop.z -= currentSpeed * 0.25 * dt;
-            pop.life -= 0.85 * dt;
-            if (pop.life <= 0) popups.splice(i, 1);
-        }
+                ctx.save();
+                ctx.scale(scale, scale * wingPitchScale);
 
-        if (screenShake > 0) screenShake *= Math.pow(0.01, dt);
-        updateHUD();
-    }
-    function draw() {
-        ctx.clearRect(0, 0, W, H);
-
-        ctx.save();
-        if (screenShake > 0.5) {
-            ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-        }
-
-        const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
-        const isOD = player.overdriveTimer > 0;
-        const activeWallRGB = isOD ? '255, 208, 0' : node.wall;
-        const activeGridRGB = isOD ? '180, 140, 20' : node.grid;
-        const bankAngle = Math.max(-0.28, Math.min(0.28, -player.vx * 0.14));
-
-        const ringSpacing = 320;
-        const offsetZ = distance % ringSpacing;
-        for (let z = ringSpacing - offsetZ + 40; z < MAX_Z; z += ringSpacing) {
-            const alpha = Math.max(0, 1 - z / MAX_Z) * 0.5;
-            const tl = project(-1, -1, z, bankAngle);
-            const tr = project(1, -1, z, bankAngle);
-            const br = project(1, 1, z, bankAngle);
-            const bl = project(-1, 1, z, bankAngle);
-
-            ctx.strokeStyle = `rgba(${activeGridRGB}, ${alpha})`;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(tl.x, tl.y);
-            ctx.lineTo(tr.x, tr.y);
-            ctx.lineTo(br.x, br.y);
-            ctx.lineTo(bl.x, bl.y);
-            ctx.closePath();
-            ctx.stroke();
-        }
-
-        const nearCorners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(c => project(c[0], c[1], 40, bankAngle));
-        const farCorners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(c => project(c[0], c[1], MAX_Z, bankAngle));
-        ctx.strokeStyle = `rgba(${activeGridRGB}, 0.55)`;
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 4; i++) {
-            ctx.beginPath();
-            ctx.moveTo(nearCorners[i].x, nearCorners[i].y);
-            ctx.lineTo(farCorners[i].x, farCorners[i].y);
-            ctx.stroke();
-        }
-
-        const sortedWalls = [...walls].sort((a, b) => b.z - a.z);
-        for (const w of sortedWalls) {
-            if (w.shattered) continue;
-            const depthAlpha = Math.max(0.05, Math.min(0.36, (1 - w.z / MAX_Z) * 0.48));
-            const strokeAlpha = Math.max(0.18, Math.min(0.95, (1 - w.z / MAX_Z) * 1.1));
-
-            const gx1 = w.gapX - w.gapW * 0.5;
-            const gx2 = w.gapX + w.gapW * 0.5;
-            const gy1 = w.gapY - w.gapH * 0.5;
-            const gy2 = w.gapY + w.gapH * 0.5;
-
-            const oTL = project(-1, -1, w.z, bankAngle);
-            const oTR = project(1, -1, w.z, bankAngle);
-            const oBR = project(1, 1, w.z, bankAngle);
-            const oBL = project(-1, 1, w.z, bankAngle);
-
-            const iTL = project(gx1, gy1, w.z, bankAngle);
-            const iTR = project(gx2, gy1, w.z, bankAngle);
-            const iBR = project(gx2, gy2, w.z, bankAngle);
-            const iBL = project(gx1, gy2, w.z, bankAngle);
-
-            ctx.fillStyle = `rgba(${activeWallRGB}, ${depthAlpha})`;
-            ctx.beginPath();
-            ctx.moveTo(oTL.x, oTL.y);
-            ctx.lineTo(oTR.x, oTR.y);
-            ctx.lineTo(oBR.x, oBR.y);
-            ctx.lineTo(oBL.x, oBL.y);
-            ctx.closePath();
-
-            ctx.moveTo(iTL.x, iTL.y);
-            ctx.lineTo(iBL.x, iBL.y);
-            ctx.lineTo(iBR.x, iBR.y);
-            ctx.lineTo(iTR.x, iTR.y);
-            ctx.closePath();
-            ctx.fill('evenodd');
-
-            ctx.strokeStyle = `rgba(${activeWallRGB}, ${strokeAlpha})`;
-            ctx.lineWidth = Math.max(1.5, 4 * (1 - w.z / MAX_Z));
-            ctx.beginPath();
-            ctx.moveTo(iTL.x, iTL.y);
-            ctx.lineTo(iTR.x, iTR.y);
-            ctx.lineTo(iBR.x, iBR.y);
-            ctx.lineTo(iBL.x, iBL.y);
-            ctx.closePath();
-            ctx.stroke();
-        }
-
-        for (const o of orbs) {
-            const p = project(o.x, o.y, o.z, bankAngle);
-            const r = Math.max(5, 24 * p.scale);
-            ctx.save();
-            if (o.type === 'AUDIO') {
-                // Rotating Violet Diamond for 4-bar Audio Mods
-                ctx.translate(p.x, p.y);
-                ctx.rotate(performance.now() * 0.003);
+                ctx.fillStyle = isOD ? '#e6b800' : '#E14B4B';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.2;
                 ctx.beginPath();
-                ctx.moveTo(0, -r * 1.25);
-                ctx.lineTo(r * 1.1, 0);
-                ctx.lineTo(0, r * 1.25);
-                ctx.lineTo(-r * 1.1, 0);
+                ctx.moveTo(yawTilt, -46 + pitchTilt);
+                ctx.lineTo(48 - yawTilt * 0.3, 16);
+                ctx.lineTo(20, 10);
+                ctx.lineTo(14, 20);
+                ctx.lineTo(-14, 20);
+                ctx.lineTo(-20, 10);
+                ctx.lineTo(-48 - yawTilt * 0.3, 16);
                 ctx.closePath();
-                ctx.fillStyle = 'rgba(217, 102, 255, 0.9)';
-                ctx.shadowColor = '#d966ff';
-                ctx.shadowBlur = 18;
                 ctx.fill();
-                ctx.strokeStyle = '#fff';
+                ctx.stroke();
+
+                if (player.orbs >= 3 || isOD) {
+                    ctx.fillStyle = '#081E42';
+                    ctx.strokeStyle = isOD ? '#ffd000' : '#00d4ff';
+                    ctx.lineWidth = 2;
+                    [-42, 42].forEach(wx => {
+                        ctx.beginPath();
+                        ctx.roundRect(wx - 4 - yawTilt * 0.2, -14, 8, 32, 3);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                }
+
+                ctx.fillStyle = '#081E42';
+                ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 2;
-                ctx.stroke();
-            } else {
-                // Green SLA Data Packet
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(56, 232, 158, 0.9)';
-                ctx.shadowColor = '#38e89e';
-                ctx.shadowBlur = 16;
-                ctx.fill();
-                ctx.strokeStyle = '#fff';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-
-        for (const pt of particles) {
-            const p = project(pt.x, pt.y, pt.z, bankAngle);
-            const size = Math.max(2, 10 * p.scale * pt.life);
-            ctx.fillStyle = pt.color;
-            ctx.globalAlpha = pt.life;
-            ctx.fillRect(p.x - size * 0.5, p.y - size * 0.5, size, size);
-        }
-        ctx.globalAlpha = 1;
-
-        ctx.textAlign = 'center';
-        for (const pop of popups) {
-            const p = project(pop.x, pop.y, pop.z, bankAngle);
-            ctx.save();
-            ctx.globalAlpha = Math.min(1, pop.life * 1.4);
-            ctx.font = 'bold 14px "Segoe UI", monospace';
-            ctx.fillStyle = pop.color;
-            ctx.shadowColor = '#051229';
-            ctx.shadowBlur = 6;
-            ctx.fillText(pop.text, p.x, p.y);
-            ctx.restore();
-        }
-
-        const shipZ = 220;
-        const shipRoll = Math.max(-0.62, Math.min(0.62, bankAngle + player.vx * 0.34));
-
-        if (player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 14) % 2 === 0) {
-            const sp = project(player.x, player.y, shipZ, bankAngle);
-            drawShipGeometry(sp.x, sp.y, 1.0, shipRoll);
-        }
-
-        if (isOD) {
-            for (let idx = 1; idx < player.trail.length; idx++) {
-                const t = player.trail[idx];
-                const tp = project(t.x, t.y, Math.max(80, shipZ - idx * 10), bankAngle);
-                ctx.globalAlpha = (1 - idx / player.trail.length) * 0.25;
-                drawShipGeometry(tp.x, tp.y, 1.0, shipRoll);
-            }
-            ctx.globalAlpha = 1;
-        }
-
-        if (paused) {
-            ctx.fillStyle = 'rgba(5, 18, 41, 0.55)';
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 34px "Segoe UI", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('SYSTEM PAUSED', W * 0.5, H * 0.5 - 10);
-            ctx.font = '15px "Segoe UI", monospace';
-            ctx.fillStyle = '#8fb3e8';
-            ctx.fillText('Press [P] or [ESC] to resume glide', W * 0.5, H * 0.5 + 22);
-        }
-
-        ctx.restore();
-    }
-
-    function drawShipGeometry(cx, cy, scale, roll) {
-        const isOD = player.overdriveTimer > 0;
-        // Dynamic 3D Pitch (up/down) & Yaw (left/right) tilt offsets
-        const pitchTilt = Math.max(-18, Math.min(18, player.vy * 8));
-        const yawTilt = Math.max(-14, Math.min(14, player.vx * 6));
-        const wingPitchScale = Math.max(0.32, Math.min(0.62, 0.46 + player.vy * 0.06));
-        const flameLen = 12 + player.throttle * 26 + (isOD ? 14 : 0) + Math.random() * 5;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(roll);
-
-        // Foreshortened 3D wing plane responding to both pitch & yaw
-        ctx.save();
-        ctx.scale(scale, scale * wingPitchScale);
-
-        ctx.fillStyle = isOD ? '#e6b800' : '#E14B4B';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(yawTilt, -46 + pitchTilt);
-        ctx.lineTo(48 - yawTilt * 0.3, 16);
-        ctx.lineTo(20, 10);
-        ctx.lineTo(14, 20);
-        ctx.lineTo(-14, 20);
-        ctx.lineTo(-20, 10);
-        ctx.lineTo(-48 - yawTilt * 0.3, 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        if (player.orbs >= 3 || isOD) {
-            ctx.fillStyle = '#081E42';
-            ctx.strokeStyle = isOD ? '#ffd000' : '#00d4ff';
-            ctx.lineWidth = 2;
-            [-42, 42].forEach(wx => {
-                ctx.beginPath();
-                ctx.roundRect(wx - 4 - yawTilt * 0.2, -14, 8, 32, 3);
+                ctx.moveTo(yawTilt * 0.9, -42 + pitchTilt);
+                ctx.lineTo(14, 14);
+                ctx.lineTo(-14, 14);
+                ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
-            });
-        }
 
-        ctx.fillStyle = '#081E42';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(yawTilt * 0.9, -42 + pitchTilt);
-        ctx.lineTo(14, 14);
-        ctx.lineTo(-14, 14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+                ctx.fillStyle = isOD ? '#fff59d' : '#38e8ff';
+                ctx.beginPath();
+                ctx.ellipse(yawTilt * 0.65, -14 + pitchTilt * 0.6, 5.5, 14, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
 
-        ctx.fillStyle = isOD ? '#fff59d' : '#38e8ff';
-        ctx.beginPath();
-        ctx.ellipse(yawTilt * 0.65, -14 + pitchTilt * 0.6, 5.5, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+                ctx.scale(scale, scale);
 
-        // Vertical 3D Rear Elements (V-tail fins & thruster deck shifting with pitch/yaw)
-        ctx.scale(scale, scale);
+                ctx.fillStyle = isOD ? '#ffd000' : '#E14B4B';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                [-1, 1].forEach(dir => {
+                    ctx.beginPath();
+                    ctx.moveTo(dir * 9 - yawTilt * 0.25, 6 - pitchTilt * 0.15);
+                    ctx.lineTo(dir * 20 - yawTilt * 0.45, -11 - pitchTilt * 0.35);
+                    ctx.lineTo(dir * 15 - yawTilt * 0.25, 7 - pitchTilt * 0.15);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                });
 
-        ctx.fillStyle = isOD ? '#ffd000' : '#E14B4B';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
-        [-1, 1].forEach(dir => {
-            ctx.beginPath();
-            ctx.moveTo(dir * 9 - yawTilt * 0.25, 6 - pitchTilt * 0.15);
-            ctx.lineTo(dir * 20 - yawTilt * 0.45, -11 - pitchTilt * 0.35);
-            ctx.lineTo(dir * 15 - yawTilt * 0.25, 7 - pitchTilt * 0.15);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-        });
+                ctx.fillStyle = '#081E42';
+                ctx.strokeStyle = '#8fb3e8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(-14 - yawTilt * 0.2, 4 - pitchTilt * 0.15, 28, 8, 3);
+                ctx.fill();
+                ctx.stroke();
 
-        ctx.fillStyle = '#081E42';
-        ctx.strokeStyle = '#8fb3e8';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(-14 - yawTilt * 0.2, 4 - pitchTilt * 0.15, 28, 8, 3);
-        ctx.fill();
-        ctx.stroke();
+                const grad = ctx.createLinearGradient(0, 10, 0, 10 + flameLen);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.35, isOD ? '#ffd000' : '#00d4ff');
+                grad.addColorStop(1, 'rgba(0, 140, 255, 0)');
+                ctx.fillStyle = grad;
 
-        const grad = ctx.createLinearGradient(0, 10, 0, 10 + flameLen);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.35, isOD ? '#ffd000' : '#00d4ff');
-        grad.addColorStop(1, 'rgba(0, 140, 255, 0)');
-        ctx.fillStyle = grad;
+                [-7, 7].forEach(ex => {
+                    ctx.beginPath();
+                    ctx.moveTo(ex - 4.5 - yawTilt * 0.2, 10 - pitchTilt * 0.15);
+                    ctx.lineTo(ex - yawTilt * 0.35, 10 + flameLen - pitchTilt * 0.2);
+                    ctx.lineTo(ex + 4.5 - yawTilt * 0.2, 10 - pitchTilt * 0.15);
+                    ctx.closePath();
+                    ctx.fill();
+                });
 
-        [-7, 7].forEach(ex => {
-            ctx.beginPath();
-            ctx.moveTo(ex - 4.5 - yawTilt * 0.2, 10 - pitchTilt * 0.15);
-            ctx.lineTo(ex - yawTilt * 0.35, 10 + flameLen - pitchTilt * 0.2);
-            ctx.lineTo(ex + 4.5 - yawTilt * 0.2, 10 - pitchTilt * 0.15);
-            ctx.closePath();
-            ctx.fill();
-        });
-
-        ctx.restore();
-    }
-
-      function gameOver() {
-    running = false;
-    const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
-    const finalScore = Math.floor(score);
-    const currentTop = loadHighScores();
-    const qualifies = currentTop.length < 5 || finalScore > currentTop[currentTop.length - 1].score;
-
-    overlay.style.display = 'flex';
-    overlay.querySelector('h2').textContent = 'SESSION PAUSED // TICKET LOGGED';
-    if (overlayMsg) {
-      overlayMsg.innerHTML = `UPTIME SCORE: <strong>${finalScore.toLocaleString()}</strong> // NODE: <strong>${node.name}</strong>`;
-    }
-
-    if (hsEntry && qualifies && finalScore > 0) {
-      pendingScoreRecord = { score: finalScore, node: node.name };
-      hsEntry.style.display = 'block';
-      if (hsNameInput) {
-        hsNameInput.value = '';
-        setTimeout(() => hsNameInput.focus(), 50);
-      }
-    } else if (hsEntry) {
-      hsEntry.style.display = 'none';
-    }
-
-    renderHighScores();
-    startBtn.textContent = 'NEW GLIDE';
-  }
-
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-
-    if (running && !paused) {
-      update(dt);
-      draw();
-      requestAnimationFrame(loop);
-    }
-  }
-
-  startBtn.addEventListener('click', () => {
-    overlay.style.display = 'none';
-    if (hsEntry) hsEntry.style.display = 'none';
-    resetGame();
-    running = true;
-    lastTime = performance.now();
-    requestAnimationFrame(loop);
-  });
-    // ==========================================
-    // MOBILE PWA, LANDSCAPE GUARD & SWIPE CONTROLS
-    // ==========================================
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => { });
-    }
-
-    // 1. Portrait Orientation Guard (auto-pauses if rotated upright on mobile)
-    const rotateNotice = document.createElement('div');
-    Object.assign(rotateNotice.style, {
-        position: 'fixed',
-        inset: '0',
-        background: 'rgba(5, 18, 41, 0.96)',
-        color: '#fff',
-        display: 'none',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        textAlign: 'center',
-        zIndex: '999',
-        padding: '24px'
-    });
-    rotateNotice.innerHTML = `
-    <div style="border:2px solid #E14B4B; background:#081E42; color:#E14B4B; font-weight:900; letter-spacing:4px; padding:8px 20px; border-radius:6px; margin-bottom:16px;">APLEONA</div>
-    <div style="font-size:20px; font-weight:bold; letter-spacing:2px; margin-bottom:8px;">ROTATE DEVICE TO LANDSCAPE</div>
-    <div style="font-size:13px; color:#8fb3e8;">Turn your phone sideways for fullscreen flight</div>
-  `;
-    document.body.appendChild(rotateNotice);
-
-    function checkOrientation() {
-        const isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
-        rotateNotice.style.display = isMobilePortrait ? 'flex' : 'none';
-        if (isMobilePortrait && running && !paused) togglePause();
-    }
-    window.addEventListener('resize', checkOrientation);
-    checkOrientation();
-
-    // 2. Touch Controls: Left-Thumb Relative Swipe Steering + Right-Thumb Boost/Brake Pad
-    const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-    let steerTouchId = null;
-    let touchStartPos = { x: 0, y: 0 };
-    let shipStartPos = { x: 0, y: 0 };
-
-    if (isTouchDevice) {
-        // Create subtle translucent right-thumb Boost & Brake buttons
-        const padWrap = document.createElement('div');
-        Object.assign(padWrap.style, {
-            position: 'fixed',
-            right: '18px',
-            bottom: '22px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            zIndex: '20',
-            touchAction: 'none'
-        });
-
-        const makePadBtn = (label, borderColor, onPress, onRelease) => {
-            const btn = document.createElement('div');
-            btn.textContent = label;
-            Object.assign(btn.style, {
-                width: '74px',
-                height: '58px',
-                background: 'rgba(8, 30, 66, 0.55)',
-                border: `2px solid ${borderColor}`,
-                borderRadius: '10px',
-                color: '#fff',
-                fontSize: '11px',
-                fontWeight: 'bold',
-                letterSpacing: '1px',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                userSelect: 'none'
-            });
-            btn.addEventListener('touchstart', e => { e.preventDefault(); btn.style.background = 'rgba(225,75,75,0.45)'; onPress(); });
-            btn.addEventListener('touchend', e => { e.preventDefault(); btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
-            btn.addEventListener('touchcancel', () => { btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
-            return btn;
-        };
-
-        padWrap.appendChild(makePadBtn('BOOST', '#00d4ff', () => { mouseBoost = true; }, () => { mouseBoost = false; }));
-        padWrap.appendChild(makePadBtn('BRAKE', '#E14B4B', () => { mouseBrake = true; }, () => { mouseBrake = false; }));
-        document.body.appendChild(padWrap);
-    }
-
-    // Relative Swipe/Drag anywhere on canvas steers smoothly without covering the ship
-    canvas.addEventListener('touchstart', e => {
-        if (!running || paused) return;
-        e.preventDefault();
-        synth.start();
-        if (steerTouchId === null && e.changedTouches.length > 0) {
-            const t = e.changedTouches[0];
-            steerTouchId = t.identifier;
-            touchStartPos = { x: t.clientX, y: t.clientY };
-            shipStartPos = { x: player.x, y: player.y };
-            pointerActive = true;
-            pointerTarget = { x: player.x, y: player.y };
-        }
-    }, { passive: false });
-
-    canvas.addEventListener('touchmove', e => {
-        if (!running || paused || steerTouchId === null) return;
-        e.preventDefault();
-        for (let i = 0; i < e.changedTouches.length; i++) {
-            const t = e.changedTouches[i];
-            if (t.identifier === steerTouchId) {
-                // Sensitivity scaled nicely to screen size so a comfortable thumb swipe spans the tunnel
-                const dx = (t.clientX - touchStartPos.x) / (Math.min(W, H) * 0.34);
-                const dy = (t.clientY - touchStartPos.y) / (Math.min(W, H) * 0.34);
-                pointerTarget.x = Math.max(-0.88, Math.min(0.88, shipStartPos.x + dx));
-                pointerTarget.y = Math.max(-0.88, Math.min(0.88, shipStartPos.y + dy));
+                ctx.restore();
             }
-        }
-    }, { passive: false });
 
-    const endSteerTouch = e => {
-        for (let i = 0; i < e.changedTouches.length; i++) {
-            if (e.changedTouches[i].identifier === steerTouchId) {
-                steerTouchId = null;
+            function gameOver() {
+                running = false;
+                const node = FACILITY_NODES[(sector - 1) % FACILITY_NODES.length];
+                const finalScore = Math.floor(score);
+                const currentTop = loadHighScores();
+                const qualifies = currentTop.length < 5 || finalScore > currentTop[currentTop.length - 1].score;
+
+                overlay.style.display = 'flex';
+                overlay.querySelector('h2').textContent = 'SESSION PAUSED // TICKET LOGGED';
+                if (overlayMsg) {
+                    overlayMsg.innerHTML = `UPTIME SCORE: <strong>${finalScore.toLocaleString()}</strong> // NODE: <strong>${node.name}</strong>`;
+                }
+
+                if (hsEntry && qualifies && finalScore > 0) {
+                    pendingScoreRecord = { score: finalScore, node: node.name };
+                    hsEntry.style.display = 'block';
+                    if (hsNameInput) {
+                        hsNameInput.value = '';
+                        setTimeout(() => hsNameInput.focus(), 50);
+                    }
+                } else if (hsEntry) {
+                    hsEntry.style.display = 'none';
+                }
+                renderHighScores();
+                startBtn.textContent = 'NEW GLIDE';
             }
-        }
-    };
-    canvas.addEventListener('touchend', endSteerTouch);
-    canvas.addEventListener('touchcancel', endSteerTouch);
-
-    // Request fullscreen + landscape lock on mobile when launching a run
-    startBtn.addEventListener('click', () => {
-        if (isTouchDevice && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => { });
-        }
-        if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => { });
-        }
-    });
-
-})();
-    </script>
-</body>
-</html>
+            function loop(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+                if (running && !paused) {
+                    update(dt);
+                    draw();
+                    requestAnimationFrame(loop);
+                }
+            }
+            startBtn.addEventListener('click', () => {
+                overlay.style.display = 'none';
+                if (hsEntry) hsEntry.style.display = 'none';
+                resetGame();
+                running = true;
+                lastTime = performance.now();
+                requestAnimationFrame(loop);
+            });
+            // ==========================================
+            // MOBILE PWA, LANDSCAPE GUARD & SWIPE CONTROLS
+            // ==========================================
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => { });
+            }
+            const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+            const rotateNotice = document.createElement('div');
+            Object.assign(rotateNotice.style, {
+                position: 'fixed', inset: '0', background: 'rgba(5, 18, 41, 0.96)',
+                color: '#fff', display: 'none', flexDirection: 'column',
+                justifyContent: 'center', alignItems: 'center', textAlign: 'center',
+                zIndex: '999', padding: '24px'
+            });
+            rotateNotice.innerHTML = <div style="border:2px solid #E14B4B; background:#081E42; color:#E14B4B; font-weight:900; letter-spacing:4px; padding:8px 20px; border-radius:6px; margin-bottom:16px;">APLEONA</div> <div style="font-size:20px; font-weight:bold; letter-spacing:2px; margin-bottom:8px;">ROTATE DEVICE TO LANDSCAPE</div> <div style="font-size:13px; color:#8fb3e8;">Turn your phone sideways for fullscreen flight</div>;
+            document.body.appendChild(rotateNotice);
+            function goFullscreenLandscape() {
+                if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => { });
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => { });
+                }
+            }
+            function checkOrientation() {
+                resize();
+                const isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
+                rotateNotice.style.display = isMobilePortrait ? 'flex' : 'none';
+                if (isMobilePortrait && running && !paused) {
+                    togglePause();
+                } else if (!isMobilePortrait && isTouchDevice) {
+                    goFullscreenLandscape();
+                }
+            }
+            window.addEventListener('resize', checkOrientation);
+            window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 150));
+            checkOrientation();
+            let steerTouchId = null;
+            let touchStartPos = { x: 0, y: 0 };
+            let shipStartPos = { x: 0, y: 0 };
+            if (isTouchDevice) {
+                const padWrap = document.createElement('div');
+                Object.assign(padWrap.style, {
+                    position: 'fixed', right: '16px', bottom: '18px',
+                    display: 'flex', flexDirection: 'column', gap: '10px',
+                    zIndex: '20', touchAction: 'none'
+                });
+                const makePadBtn = (label, borderColor, onPress, onRelease) => {
+                    const btn = document.createElement('div');
+                    btn.textContent = label;
+                    Object.assign(btn.style, {
+                        width: '72px', height: '54px', background: 'rgba(8, 30, 66, 0.55)',
+                        border: 2px solid ${ borderColor }, borderRadius: '10px', color: '#fff',
+                        fontSize: '11px', fontWeight: 'bold', letterSpacing: '1px',
+                        display: 'flex', justifyContent: 'center', alignItems: 'center', userSelect: 'none'
+});
+                btn.addEventListener('touchstart', e => { e.preventDefault(); btn.style.background = 'rgba(225,75,75,0.45)'; onPress(); });
+                btn.addEventListener('touchend', e => { e.preventDefault(); btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
+                btn.addEventListener('touchcancel', () => { btn.style.background = 'rgba(8,30,66,0.55)'; onRelease(); });
+                return btn;
+            };
+            padWrap.appendChild(makePadBtn('BOOST', '#00d4ff', () => { mouseBoost = true; }, () => { mouseBoost = false; }));
+            padWrap.appendChild(makePadBtn('BRAKE', '#E14B4B', () => { mouseBrake = true; }, () => { mouseBrake = false; }));
+            document.body.appendChild(padWrap);
+}
+canvas.addEventListener('touchstart', e => {
+            if (!running || paused) return;
+            e.preventDefault();
+            synth.start();
+            if (steerTouchId === null && e.changedTouches.length > 0) {
+                const t = e.changedTouches[0];
+                steerTouchId = t.identifier;
+                touchStartPos = { x: t.clientX, y: t.clientY };
+                shipStartPos = { x: player.x, y: player.y };
+                pointerActive = true;
+                pointerTarget = { x: player.x, y: player.y };
+            }
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+            if (!running || paused || steerTouchId === null) return;
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === steerTouchId) {
+                    const dx = (t.clientX - touchStartPos.x) / (Math.min(W, H) * 0.34);
+                    const dy = (t.clientY - touchStartPos.y) / (Math.min(W, H) * 0.34);
+                    pointerTarget.x = Math.max(-0.88, Math.min(0.88, shipStartPos.x + dx));
+                    pointerTarget.y = Math.max(-0.88, Math.min(0.88, shipStartPos.y + dy));
+                }
+            }
+}, { passive: false });
+const endSteerTouch = e => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === steerTouchId) steerTouchId = null;
+            }
+};
+canvas.addEventListener('touchend', endSteerTouch);
+canvas.addEventListener('touchcancel', endSteerTouch);
+startBtn.addEventListener('click', () => {
+            if (isTouchDevice) goFullscreenLandscape();
+});
+}) ();
+    </script></body></html>
